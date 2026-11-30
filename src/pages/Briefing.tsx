@@ -375,7 +375,7 @@ export default function Briefing() {
   const animationClass = direction === 'forward' ? 'animate-step-in' : 'animate-step-back'
 
   return (
-    <div className="flex-1 flex flex-col py-4 sm:py-8 px-4 sm:px-6">
+    <div className="flex-1 flex flex-col py-2.5 sm:py-8 px-4 sm:px-6">
       <div className="container max-w-[1100px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
         {/* Coluna Esquerda Desktop (Checklist visual e apoio sofisticado) */}
         <aside
@@ -426,7 +426,7 @@ export default function Briefing() {
         </aside>
 
         {/* Coluna Direita: Pergunta Atual */}
-        <div className="w-full lg:col-span-8 max-w-[640px] mx-auto flex flex-col min-h-[520px] lg:min-h-0">
+        <div className="w-full lg:col-span-8 max-w-[640px] mx-auto flex flex-col min-h-[420px] sm:min-h-[520px] lg:min-h-0">
           <div key={activeStep.key} className={`step-viewport ${animationClass}`}>
             {/* ETAPA 1: TIPO DE SITE */}
             {activeStep.key === 'tipo' && (
@@ -435,7 +435,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Etapa 1 de {activeSteps.length}
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Qual o tipo de site que você precisa?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -444,7 +444,7 @@ export default function Briefing() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 pt-1">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-3 pt-1">
                   {TIPOS_SITE.map((item) => {
                     const isSelected = data.tipo === item.label
                     const Icon = item.icon
@@ -453,7 +453,7 @@ export default function Briefing() {
                         key={item.label}
                         type="button"
                         onClick={() => updateData({ tipo: item.label })}
-                        className={`px-3 py-1.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2.5 min-h-[40px] ${
+                        className={`px-2 sm:px-3 py-1.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 min-h-[38px] sm:min-h-[40px] ${
                           isSelected
                             ? 'border-primary bg-[#1C2133] ring-2 ring-primary/40 shadow-glow'
                             : 'border-[#2A3047] bg-[#151926] hover:border-primary/50 hover:bg-[#1C2133]/80'
@@ -461,14 +461,14 @@ export default function Briefing() {
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className={`p-1.5 rounded-lg shrink-0 ${
+                            className={`p-1 sm:p-1.5 rounded-lg shrink-0 ${
                               isSelected ? 'bg-primary text-[#06251F]' : 'bg-[#1C2133] text-primary'
                             }`}
                           >
                             <Icon className="size-4" aria-hidden="true" />
                           </span>
                           <span className="min-w-0">
-                            <span className="block font-bold text-sm text-[#F2F4FA] leading-tight">
+                            <span className="block font-bold text-xs sm:text-sm text-[#F2F4FA] leading-tight">
                               {item.label}
                             </span>
                             <span className="hidden sm:block text-xs text-muted-foreground leading-snug line-clamp-2">
@@ -789,7 +789,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Objetivo
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Qual o objetivo principal do site?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -831,7 +831,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Estrutura
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Quais seções você gostaria no site?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -896,7 +896,7 @@ export default function Briefing() {
                           key={item.title}
                           type="button"
                           onClick={() => updateData({ estilo: item.title })}
-                          className={`p-2 rounded-2xl border text-left transition-all flex flex-col justify-between ${
+                          className={`p-1.5 sm:p-2 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                             isSelected
                               ? 'border-primary bg-[#1C2133] ring-2 ring-primary/40 shadow-glow'
                               : 'border-[#2A3047] bg-[#151926] hover:border-primary/50'
@@ -915,7 +915,9 @@ export default function Briefing() {
                           <p className="hidden sm:block text-xs text-muted-foreground">
                             {item.desc}
                           </p>
-                          <div className={`h-1.5 w-full rounded-full border ${item.preview}`} />
+                          <div
+                            className={`h-1 sm:h-1.5 w-full rounded-full border ${item.preview}`}
+                          />
                         </button>
                       )
                     })}
@@ -927,7 +929,7 @@ export default function Briefing() {
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
                     2. Paleta de cores sugerida
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {PALETAS_CORES.map((paleta) => {
                       const isSelected = data.paleta === paleta.name
                       return (
@@ -935,31 +937,24 @@ export default function Briefing() {
                           key={paleta.name}
                           type="button"
                           onClick={() => updateData({ paleta: paleta.name })}
-                          className={`p-2 rounded-2xl border transition-all flex items-center justify-between ${
+                          className={`px-2.5 py-1.5 rounded-full border transition-all flex items-center gap-2 ${
                             isSelected
                               ? 'border-primary bg-[#1C2133] ring-2 ring-primary/40 shadow-glow'
                               : 'border-[#2A3047] bg-[#151926] hover:border-primary/50'
                           }`}
                         >
-                          <div className="text-left">
-                            <p className="font-bold text-xs sm:text-sm text-[#F2F4FA] leading-tight">
-                              {paleta.name}
-                            </p>
-                            <div className="flex items-center gap-1.5 mt-1">
-                              {paleta.colors.map((c, idx) => (
-                                <span
-                                  key={idx}
-                                  className="size-3 rounded-full border border-black/20"
-                                  style={{ backgroundColor: c }}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                          {isSelected && (
-                            <span className="size-5 rounded-full bg-primary text-[#06251F] flex items-center justify-center shrink-0">
-                              <Check className="size-3.5 stroke-[3]" />
-                            </span>
-                          )}
+                          <span className="font-bold text-xs text-[#F2F4FA] leading-tight">
+                            {paleta.name}
+                          </span>
+                          <span className="flex items-center gap-1 shrink-0">
+                            {paleta.colors.map((c, idx) => (
+                              <span
+                                key={idx}
+                                className="size-2.5 rounded-full border border-black/20"
+                                style={{ backgroundColor: c }}
+                              />
+                            ))}
+                          </span>
                         </button>
                       )
                     })}
@@ -975,7 +970,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Material
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     O que você já possui para o site?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1014,7 +1009,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Recursos
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Funcionalidades extras desejadas
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1059,7 +1054,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Cronograma
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Qual o prazo desejado para lançamento?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1097,7 +1092,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Orçamento
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Qual a faixa de investimento prevista?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1135,7 +1130,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Contato
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Quem vai receber a proposta?
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1203,7 +1198,7 @@ export default function Briefing() {
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     Revisão
                   </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
                     Confira o resumo do seu briefing
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
@@ -1505,7 +1500,7 @@ export default function Briefing() {
 
           {/* Navegação Inferior (Voltar e Continuar) - Presente em todas as etapas exceto Resumo */}
           {activeStep.key !== 'resumo' && (
-            <div className="flex items-center justify-between gap-4 pt-2.5 mt-2.5 border-t border-[#2A3047]/60">
+            <div className="flex items-center justify-between gap-4 pt-2 mt-2 border-t border-[#2A3047]/60">
               <Button
                 type="button"
                 variant="ghost"
@@ -1525,7 +1520,7 @@ export default function Briefing() {
                 type="button"
                 onClick={handleNextClick}
                 disabled={!isStepValid()}
-                className="h-11 px-6 rounded-2xl bg-primary text-[#06251F] hover:bg-[#14B8A6] font-bold text-base shadow-glow disabled:opacity-40 disabled:cursor-not-allowed transition-all w-full sm:w-auto ml-auto"
+                className="h-10 sm:h-11 px-5 sm:px-6 rounded-2xl bg-primary text-[#06251F] hover:bg-[#14B8A6] font-bold text-base shadow-glow disabled:opacity-40 disabled:cursor-not-allowed transition-all w-full sm:w-auto ml-auto"
               >
                 <span>{returnToSummary ? 'Voltar ao Resumo' : 'Continuar'}</span>
                 <ArrowRight className="size-4 ml-2" />
