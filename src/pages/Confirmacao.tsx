@@ -9,7 +9,7 @@ export default function Confirmacao() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    document.title = 'Briefing Enviado com Sucesso | Studio Site'
+    document.title = 'Briefing Enviado com Sucesso | Orvy Lab'
     if (!enviado) {
       navigate('/', { replace: true })
     }

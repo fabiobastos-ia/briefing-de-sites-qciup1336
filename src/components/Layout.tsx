@@ -86,7 +86,7 @@ export default function Layout() {
       {isHomeOrConfirmation && (
         <footer className="w-full border-t border-[#2A3047]/40 bg-[#0C0E14] py-6 text-center text-xs text-muted-foreground">
           <div className="container max-w-[1100px] flex flex-col sm:flex-row items-center justify-between gap-3 px-4">
-            <p>© {new Date().getFullYear()} Studio Site · Todos os direitos reservados</p>
+            <p>© {new Date().getFullYear()} Orvy Lab · Todos os direitos reservados</p>
             <a
               href="https://wa.me/51992276199"
               target="_blank"

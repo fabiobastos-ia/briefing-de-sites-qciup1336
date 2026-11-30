@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react'
-import Logo from '@/components/Logo'
+import logoOrvyLab from '@/assets/file000000007290820ea4762e16aed785d4-81365.png'
 import { Button } from '@/components/ui/button'
 
 export default function Index() {
   useEffect(() => {
-    document.title = 'Studio Site | Briefing Rápido para Criação de Sites'
+    document.title = 'Orvy Lab | Briefing Rápido para Criação de Sites'
   }, [])
 
   return (
@@ -18,9 +18,21 @@ export default function Index() {
       />
 
       <div className="w-full max-w-[680px] mx-auto flex flex-col items-center text-center">
-        {/* Logotipo em destaque */}
+        {/* Logotipo oficial Orvy Lab em destaque */}
         <div className="mb-8 sm:mb-10 animate-fade-rise">
-          <Logo size="lg" />
+          <Link
+            to="/briefing"
+            className="inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-2xl"
+            aria-label="Orvy Lab - Iniciar briefing"
+          >
+            <img
+              src={logoOrvyLab}
+              alt="Orvy Lab"
+              width={320}
+              height={320}
+              className="w-[220px] sm:w-[320px] h-auto aspect-square object-contain"
+            />
+          </Link>
         </div>
 
         {/* Headline */}

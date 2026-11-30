@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 
 export default function NotFound() {
   useEffect(() => {
-    document.title = 'Página Não Encontrada | Studio Site'
+    document.title = 'Página Não Encontrada | Orvy Lab'
   }, [])
 
   return (
