@@ -1,0 +1,104 @@
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation, Link } from 'react-router-dom'
+import { MessageSquare } from 'lucide-react'
+import Logo from './Logo'
+import { useBriefing } from '@/context/BriefingContext'
+
+export default function Layout() {
+  const { pathname } = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+  const lastPath = useRef(pathname)
+  const { progressPercentage, activeStep } = useBriefing()
+
+  const isBriefing = pathname === '/briefing'
+  const isHomeOrConfirmation = pathname === '/' || pathname === '/confirmacao'
+
+  useEffect(() => {
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    mainRef.current?.focus({ preventScroll: true })
+  }, [pathname])
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-foreground relative selection:bg-primary/20 selection:text-primary">
+      {/* Skip link acessível */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:ring-2 focus:ring-ring focus:text-primary"
+      >
+        Pular para o conteúdo
+      </a>
+
+      {/* Header Fixo (~64px) */}
+      <header className="sticky top-0 z-40 w-full h-16 border-b border-[#2A3047]/60 bg-[#0C0E14]/90 backdrop-blur-md">
+        <div className="container h-full max-w-[1100px] flex items-center justify-between px-4 sm:px-6">
+          <Logo size="sm" />
+
+          {/* Botão discreto de WhatsApp à direita */}
+          <a
+            href="https://wa.me/51992276199"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Falar conosco no WhatsApp (abre em nova aba)"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#2A3047] hover:border-whatsapp/60 bg-[#151926] hover:bg-[#1C2133] text-sm font-medium text-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-whatsapp opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-whatsapp"></span>
+            </span>
+            <MessageSquare className="size-4 text-whatsapp" aria-hidden="true" />
+            <span className="hidden sm:inline text-xs font-semibold text-muted-foreground hover:text-foreground">
+              WhatsApp
+            </span>
+          </a>
+        </div>
+
+        {/* Barra de progresso logo abaixo do header apenas na rota /briefing */}
+        {isBriefing && (
+          <div
+            className="w-full h-1 bg-[#1C2133] relative overflow-hidden"
+            role="progressbar"
+            aria-valuenow={progressPercentage}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Progresso do briefing: ${progressPercentage}% (${activeStep.title})`}
+          >
+            <div
+              className="h-full bg-primary transition-all duration-400 ease-out progress-bar-sheen shadow-[0_0_12px_rgba(45,212,191,0.6)]"
+              style={{ width: `${Math.max(5, progressPercentage)}%` }}
+            />
+          </div>
+        )}
+      </header>
+
+      {/* Conteúdo principal */}
+      <main
+        id="main"
+        ref={mainRef}
+        tabIndex={-1}
+        className="flex-1 flex flex-col focus:outline-none"
+      >
+        <Outlet />
+      </main>
+
+      {/* Rodapé mínimo (apenas em / e /confirmacao) */}
+      {isHomeOrConfirmation && (
+        <footer className="w-full border-t border-[#2A3047]/40 bg-[#0C0E14] py-6 text-center text-xs text-muted-foreground">
+          <div className="container max-w-[1100px] flex flex-col sm:flex-row items-center justify-between gap-3 px-4">
+            <p>© {new Date().getFullYear()} Studio Site · Todos os direitos reservados</p>
+            <a
+              href="https://wa.me/51992276199"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded px-1"
+            >
+              <MessageSquare className="size-3.5 text-whatsapp" aria-hidden="true" />
+              <span>(51) 99227-6199</span>
+            </a>
+          </div>
+        </footer>
+      )}
+    </div>
+  )
+}

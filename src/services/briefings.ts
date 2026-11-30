@@ -1,0 +1,99 @@
+import pb from '@/lib/pocketbase/client'
+import { BriefingData } from '@/context/BriefingContext'
+
+export interface SaveBriefingResult {
+  success: boolean
+  id?: string
+  error?: string
+}
+
+export async function saveBriefing(data: BriefingData): Promise<SaveBriefingResult> {
+  try {
+    const record = await pb.collection('briefings').create({
+      tipo: data.tipo,
+      outro_tipo: data.outroTipo || '',
+      ramo: data.ramo,
+      negocio: data.negocio,
+      objetivo: data.objetivo,
+      secoes: data.secoes || [],
+      estilo: data.estilo,
+      paleta: data.paleta,
+      conteudo: data.conteudo || [],
+      extras: data.extras || [],
+      produtos_faixa: data.produtosFaixa || '',
+      meios_pagamento: data.meiosPagamento || [],
+      categorias_cardapio: data.categoriasCardapio || [],
+      delivery: data.delivery || '',
+      entrega: data.entrega || [],
+      prazo: data.prazo,
+      investimento: data.investimento,
+      nome: data.nome,
+      whatsapp: data.whatsapp,
+    })
+
+    return { success: true, id: record.id }
+  } catch (err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : 'Falha ao salvar no banco de dados'
+    console.warn('Aviso: erro ao persistir briefing no PocketBase:', errorMessage)
+    return { success: false, error: errorMessage }
+  }
+}
+
+/**
+ * Monta a mensagem formatada para o WhatsApp conforme a especificação:
+ * - Texto plano com negrito (*texto*) e emojis
+ * - Omite linhas condicionais não respondidas
+ */
+export function buildWhatsAppMessage(data: BriefingData): string {
+  const lines: string[] = ['🧾 *Novo Briefing de Site*', '']
+
+  lines.push(`*Tipo de site:* ${data.tipo}`)
+  if (data.tipo === 'Outro' && data.outroTipo) {
+    lines.push(`*Descrição:* ${data.outroTipo}`)
+  }
+
+  if (data.tipo === 'Loja virtual') {
+    if (data.produtosFaixa) {
+      lines.push(`*Quantidade de produtos:* ${data.produtosFaixa}`)
+    }
+    if (data.meiosPagamento && data.meiosPagamento.length > 0) {
+      lines.push(`*Meios de pagamento:* ${data.meiosPagamento.join(', ')}`)
+    }
+  }
+
+  if (data.tipo === 'Cardápio digital') {
+    if (data.categoriasCardapio && data.categoriasCardapio.length > 0) {
+      lines.push(`*Categorias do cardápio:* ${data.categoriasCardapio.join(', ')}`)
+    }
+    if (data.delivery) {
+      let deliveryText = data.delivery
+      if (data.delivery === 'Sim' && data.entrega && data.entrega.length > 0) {
+        deliveryText += ` (${data.entrega.join(', ')})`
+      }
+      lines.push(`*Delivery:* ${deliveryText}`)
+    }
+  }
+
+  lines.push(`*Ramo:* ${data.ramo}`)
+  lines.push(`*Nome do negócio:* ${data.negocio}`)
+  lines.push(`*Objetivo principal:* ${data.objetivo}`)
+  lines.push(
+    `*Seções desejadas:* ${data.secoes && data.secoes.length > 0 ? data.secoes.join(', ') : 'Não informado'}`,
+  )
+  lines.push(`*Estilo visual:* ${data.estilo}`)
+  lines.push(`*Paleta de cores:* ${data.paleta}`)
+  lines.push(
+    `*Conteúdo que já possui:* ${data.conteudo && data.conteudo.length > 0 ? data.conteudo.join(', ') : 'Ainda não tem nada'}`,
+  )
+  lines.push(
+    `*Funcionalidades extras:* ${data.extras && data.extras.length > 0 ? data.extras.join(', ') : 'Nenhuma'}`,
+  )
+  lines.push(`*Prazo desejado:* ${data.prazo}`)
+  lines.push(`*Faixa de investimento:* ${data.investimento}`)
+  lines.push('')
+  lines.push('👤 *Cliente*')
+  lines.push(`*Nome:* ${data.nome}`)
+  lines.push(`*WhatsApp:* ${data.whatsapp}`)
+
+  return lines.join('\n')
+}

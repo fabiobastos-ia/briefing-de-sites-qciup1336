@@ -1,0 +1,89 @@
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react'
+import Logo from '@/components/Logo'
+import { Button } from '@/components/ui/button'
+
+export default function Index() {
+  useEffect(() => {
+    document.title = 'Studio Site | Briefing Rápido para Criação de Sites'
+  }, [])
+
+  return (
+    <div className="relative flex-1 flex flex-col justify-center items-center px-4 py-12 sm:py-20 overflow-hidden">
+      {/* Glow radial teal decorativo ao fundo conforme especificação */}
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[700px] sm:h-[700px] rounded-full bg-primary/10 blur-[120px] -z-10"
+        aria-hidden="true"
+      />
+
+      <div className="w-full max-w-[680px] mx-auto flex flex-col items-center text-center">
+        {/* Logotipo em destaque */}
+        <div className="mb-8 sm:mb-10 animate-fade-rise">
+          <Logo size="lg" />
+        </div>
+
+        {/* Headline */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#F2F4FA] leading-[1.15] mb-5 animate-fade-rise [animation-delay:60ms]">
+          Vamos criar o site do seu negócio
+        </h1>
+
+        {/* Subtítulo */}
+        <p className="text-base sm:text-xl text-[#9AA3C0] max-w-[540px] leading-relaxed mb-10 sm:mb-12 animate-fade-rise [animation-delay:120ms]">
+          Responda algumas perguntas rápidas e receba uma proposta sob medida.{' '}
+          <strong className="text-[#F2F4FA] font-medium">Leva menos de 3 minutos.</strong>
+        </p>
+
+        {/* Botão gigante primário "Iniciar briefing" */}
+        <div className="w-full max-w-[420px] mb-12 sm:mb-16 animate-fade-rise [animation-delay:180ms]">
+          <Button
+            asChild
+            size="lg"
+            className="w-full h-14 sm:h-16 text-lg font-bold rounded-2xl bg-primary text-[#06251F] hover:bg-[#14B8A6] shadow-glow transition-all active:scale-[0.98] border-0"
+          >
+            <Link to="/briefing" className="inline-flex items-center justify-center gap-3">
+              <span>Iniciar briefing</span>
+              <ArrowRight
+                className="size-5 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </Button>
+        </div>
+
+        {/* Três mini-indicadores com ícones e textos curtos */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-[620px] animate-fade-rise [animation-delay:240ms]">
+          <div className="flex items-center justify-center sm:justify-start gap-3 p-3.5 rounded-xl border border-[#2A3047] bg-[#151926]/70 backdrop-blur-sm">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <ShieldCheck className="size-5" aria-hidden="true" />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Garantia</p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">Sem compromisso</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center sm:justify-start gap-3 p-3.5 rounded-xl border border-[#2A3047] bg-[#151926]/70 backdrop-blur-sm">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <Zap className="size-5" aria-hidden="true" />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Agilidade</p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">Resposta rápida</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center sm:justify-start gap-3 p-3.5 rounded-xl border border-[#2A3047] bg-[#151926]/70 backdrop-blur-sm">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <Sparkles className="size-5" aria-hidden="true" />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Exclusivo</p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">Sob medida</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

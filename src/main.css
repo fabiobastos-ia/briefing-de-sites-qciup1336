@@ -1,0 +1,213 @@
+/* Global styles - Theme, font, utilities, animations and global components */
+
+/* Fonte Sora para visual moderno e tech conforme especificação */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .dark {
+    /* Tema escuro estúdio noturno por padrão */
+    /* Fundo: #0C0E14 (225 25% 6%) */
+    --background: 225 25% 6.3%;
+    --foreground: 228 35% 96%;
+
+    /* Superfície / Cards: #151926 (227 29% 11.6%) */
+    --card: 227 29% 11.6%;
+    --card-foreground: 228 35% 96%;
+
+    --popover: 227 29% 11.6%;
+    --popover-foreground: 228 35% 96%;
+
+    /* Primário Teal elétrico: #2DD4BF (172 66% 50%) - Texto sobre o primário #06251F (168 72% 8.4%) */
+    --primary: 172 66% 50.4%;
+    --primary-foreground: 168 72% 8.4%;
+
+    /* Superfície elevada / Secundário: #1C2133 (226 29% 15.5%) */
+    --secondary: 226 29% 15.5%;
+    --secondary-foreground: 228 35% 96%;
+
+    /* Muted: #1C2133 e texto secundário #9AA3C0 (228 23% 68%) */
+    --muted: 226 29% 15.5%;
+    --muted-foreground: 228 23% 68%;
+
+    --accent: 172 66% 50.4%;
+    --accent-foreground: 168 72% 8.4%;
+
+    /* Erro: #F87171 (0 91% 71%) */
+    --destructive: 0 91% 71%;
+    --destructive-foreground: 225 25% 6.3%;
+
+    /* Borda padrão: #2A3047 (228 26% 22.4%) */
+    --border: 228 26% 22.4%;
+    --input: 228 26% 22.4%;
+
+    /* Borda de seleção / Anel de foco: #2DD4BF */
+    --ring: 172 66% 50.4%;
+
+    --radius: 1rem; /* 16px */
+
+    /* WhatsApp verde de ação final: #25D366 (142 70% 49%) - hover #1FAF52 */
+    --whatsapp: 142 70% 49%;
+    --whatsapp-foreground: 154 75% 9%;
+
+    /* Sucesso: #4ADE80 */
+    --success: 142 71% 58%;
+
+    --sidebar-background: 227 29% 11.6%;
+    --sidebar-foreground: 228 35% 96%;
+    --sidebar-primary: 172 66% 50.4%;
+    --sidebar-primary-foreground: 168 72% 8.4%;
+    --sidebar-accent: 226 29% 15.5%;
+    --sidebar-accent-foreground: 228 35% 96%;
+    --sidebar-border: 228 26% 22.4%;
+    --sidebar-ring: 172 66% 50.4%;
+
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/25 selection:text-primary;
+    background-color: #0c0e14;
+    color: #f2f4fa;
+    min-height: 100dvh;
+    font-family: 'Sora', sans-serif;
+  }
+
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  /* NEVER REMOVE THIS */
+  section[aria-label='Notifications alt+T'] {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+@layer utilities {
+  /* Animações nomeadas na especificação */
+  @keyframes step-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes step-slide-back {
+    from {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes chip-pop {
+    0% {
+      transform: scale(0.92);
+    }
+    70% {
+      transform: scale(1.03);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes progress-sheen {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(300%);
+    }
+  }
+
+  @keyframes check-draw {
+    0% {
+      stroke-dashoffset: 48;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-step-in {
+    animation: step-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-step-back {
+    animation: step-slide-back 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-chip-pop {
+    animation: chip-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .animate-fade-rise {
+    animation: fade-rise 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-check-draw {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: check-draw 600ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
+  }
+
+  .progress-bar-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-bar-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    animation: progress-sheen 2.2s infinite ease-in-out;
+  }
+}
+
+/* Redução de movimento acessível */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

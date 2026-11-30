@@ -1,0 +1,285 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+
+export interface BriefingData {
+  tipo: string
+  outroTipo: string
+  // Loja virtual
+  produtosFaixa: string
+  meiosPagamento: string[]
+  // Cardápio digital
+  categoriasCardapio: string[]
+  delivery: string
+  entrega: string[]
+  // Comum
+  ramo: string
+  negocio: string
+  objetivo: string
+  secoes: string[]
+  estilo: string
+  paleta: string
+  conteudo: string[]
+  extras: string[]
+  prazo: string
+  investimento: string
+  nome: string
+  whatsapp: string
+}
+
+export const INITIAL_BRIEFING_DATA: BriefingData = {
+  tipo: '',
+  outroTipo: '',
+  produtosFaixa: '',
+  meiosPagamento: [],
+  categoriasCardapio: [],
+  delivery: '',
+  entrega: [],
+  ramo: '',
+  negocio: '',
+  objetivo: '',
+  secoes: [],
+  estilo: '',
+  paleta: '',
+  conteudo: [],
+  extras: [],
+  prazo: '',
+  investimento: '',
+  nome: '',
+  whatsapp: '',
+}
+
+export type StepKey =
+  | 'tipo'
+  | 'condicional_loja'
+  | 'condicional_cardapio'
+  | 'ramo_negocio'
+  | 'objetivo'
+  | 'secoes'
+  | 'estilo_paleta'
+  | 'conteudo'
+  | 'extras'
+  | 'prazo'
+  | 'investimento'
+  | 'contato'
+  | 'resumo'
+
+export interface StepMeta {
+  key: StepKey
+  title: string
+  shortLabel: string
+}
+
+interface BriefingContextType {
+  data: BriefingData
+  updateData: (fields: Partial<BriefingData>) => void
+  currentStepIndex: number
+  setCurrentStepIndex: (index: number) => void
+  activeSteps: StepMeta[]
+  activeStep: StepMeta
+  direction: 'forward' | 'back'
+  setDirection: (d: 'forward' | 'back') => void
+  returnToSummary: boolean
+  setReturnToSummary: (val: boolean) => void
+  enviado: boolean
+  setEnviado: (val: boolean) => void
+  goNext: () => void
+  goBack: () => void
+  goToStepKey: (key: StepKey, returnSummary?: boolean) => void
+  resetBriefing: () => void
+  progressPercentage: number
+}
+
+const STORAGE_KEY = 'briefing-respostas'
+const STEP_STORAGE_KEY = 'briefing-etapa'
+const ENVIADO_STORAGE_KEY = 'briefing-enviado'
+
+const BriefingContext = createContext<BriefingContextType | null>(null)
+
+export function BriefingProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<BriefingData>(() => {
+    try {
+      const stored = sessionStorage.getItem(STORAGE_KEY)
+      if (stored) {
+        return { ...INITIAL_BRIEFING_DATA, ...JSON.parse(stored) }
+      }
+    } catch {
+      /* intentionally ignored */
+    }
+    return INITIAL_BRIEFING_DATA
+  })
+
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => {
+    try {
+      const stored = sessionStorage.getItem(STEP_STORAGE_KEY)
+      if (stored) {
+        return parseInt(stored, 10) || 0
+      }
+    } catch {
+      /* intentionally ignored */
+    }
+    return 0
+  })
+
+  const [returnToSummary, setReturnToSummary] = useState(false)
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
+  const [enviado, setEnviadoState] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(ENVIADO_STORAGE_KEY) === 'true'
+    } catch {
+      /* intentionally ignored */
+    }
+    return false
+  })
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    } catch {
+      /* intentionally ignored */
+    }
+  }, [data])
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STEP_STORAGE_KEY, currentStepIndex.toString())
+    } catch {
+      /* intentionally ignored */
+    }
+  }, [currentStepIndex])
+
+  const setEnviado = (val: boolean) => {
+    setEnviadoState(val)
+    try {
+      sessionStorage.setItem(ENVIADO_STORAGE_KEY, val ? 'true' : 'false')
+    } catch {
+      /* intentionally ignored */
+    }
+  }
+
+  // Lista dinâmica de etapas ativas conforme o tipo de site
+  const getActiveSteps = (currentData: BriefingData): StepMeta[] => {
+    const steps: StepMeta[] = [{ key: 'tipo', title: 'Tipo de site', shortLabel: 'Tipo' }]
+
+    if (currentData.tipo === 'Loja virtual') {
+      steps.push({
+        key: 'condicional_loja',
+        title: 'Produtos e pagamentos',
+        shortLabel: 'Loja',
+      })
+    } else if (currentData.tipo === 'Cardápio digital') {
+      steps.push({
+        key: 'condicional_cardapio',
+        title: 'Cardápio e delivery',
+        shortLabel: 'Cardápio',
+      })
+    }
+
+    steps.push(
+      { key: 'ramo_negocio', title: 'Ramo e nome do negócio', shortLabel: 'Negócio' },
+      { key: 'objetivo', title: 'Objetivo principal', shortLabel: 'Objetivo' },
+      { key: 'secoes', title: 'Seções desejadas', shortLabel: 'Seções' },
+      { key: 'estilo_paleta', title: 'Estilo visual e cores', shortLabel: 'Estilo' },
+      { key: 'conteudo', title: 'Conteúdo que já possui', shortLabel: 'Conteúdo' },
+      { key: 'extras', title: 'Funcionalidades extras', shortLabel: 'Extras' },
+      { key: 'prazo', title: 'Prazo desejado', shortLabel: 'Prazo' },
+      { key: 'investimento', title: 'Faixa de investimento', shortLabel: 'Investimento' },
+      { key: 'contato', title: 'Seus dados de contato', shortLabel: 'Contato' },
+      { key: 'resumo', title: 'Resumo e envio', shortLabel: 'Resumo' },
+    )
+
+    return steps
+  }
+
+  const activeSteps = getActiveSteps(data)
+  const safeIndex = Math.min(Math.max(0, currentStepIndex), activeSteps.length - 1)
+  const activeStep = activeSteps[safeIndex] || activeSteps[0]
+
+  const updateData = (fields: Partial<BriefingData>) => {
+    setData((prev) => ({ ...prev, ...fields }))
+  }
+
+  const goNext = () => {
+    setDirection('forward')
+    if (returnToSummary) {
+      // Retorna direto ao resumo se estava em modo edição
+      const resumoIndex = activeSteps.findIndex((s) => s.key === 'resumo')
+      if (resumoIndex !== -1) {
+        setReturnToSummary(false)
+        setCurrentStepIndex(resumoIndex)
+        return
+      }
+    }
+
+    if (safeIndex < activeSteps.length - 1) {
+      setCurrentStepIndex(safeIndex + 1)
+    }
+  }
+
+  const goBack = () => {
+    setDirection('back')
+    if (safeIndex > 0) {
+      setCurrentStepIndex(safeIndex - 1)
+    }
+  }
+
+  const goToStepKey = (key: StepKey, returnSummary: boolean = false) => {
+    const idx = activeSteps.findIndex((s) => s.key === key)
+    if (idx !== -1) {
+      setDirection(idx < safeIndex ? 'back' : 'forward')
+      setReturnToSummary(returnSummary)
+      setCurrentStepIndex(idx)
+    }
+  }
+
+  const resetBriefing = () => {
+    setData(INITIAL_BRIEFING_DATA)
+    setCurrentStepIndex(0)
+    setReturnToSummary(false)
+    setEnviado(false)
+    try {
+      sessionStorage.removeItem(STORAGE_KEY)
+      sessionStorage.removeItem(STEP_STORAGE_KEY)
+      sessionStorage.removeItem(ENVIADO_STORAGE_KEY)
+    } catch {
+      /* intentionally ignored */
+    }
+  }
+
+  // Progresso percentual baseado nas etapas respondidas
+  // Resumo é 100%
+  const progressPercentage =
+    activeSteps.length > 1 ? Math.round((safeIndex / (activeSteps.length - 1)) * 100) : 0
+
+  return (
+    <BriefingContext.Provider
+      value={{
+        data,
+        updateData,
+        currentStepIndex: safeIndex,
+        setCurrentStepIndex,
+        activeSteps,
+        activeStep,
+        direction,
+        setDirection,
+        returnToSummary,
+        setReturnToSummary,
+        enviado,
+        setEnviado,
+        goNext,
+        goBack,
+        goToStepKey,
+        resetBriefing,
+        progressPercentage,
+      }}
+    >
+      {children}
+    </BriefingContext.Provider>
+  )
+}
+
+export function useBriefing() {
+  const ctx = useContext(BriefingContext)
+  if (!ctx) {
+    throw new Error('useBriefing must be used within a BriefingProvider')
+  }
+  return ctx
+}
