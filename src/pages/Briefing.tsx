@@ -333,7 +333,7 @@ export default function Briefing() {
       // 2. Montar mensagem e abrir WhatsApp
       const message = buildWhatsAppMessage(data)
       const encoded = encodeURIComponent(message)
-      const whatsappUrl = `https://wa.me/51992276199?text=${encoded}`
+      const whatsappUrl = `https://wa.me/5551992276199?text=${encoded}`
 
       // Abrir em nova aba
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
