@@ -23,7 +23,33 @@ export interface BriefingData {
   investimento: string
   nome: string
   whatsapp: string
+  // Comercial: mercado, pacote, e-mail, manutenção e recomendação da IA
+  mercado: string
+  pacoteEscolhido: string
+  investimentoLivre: string
+  email: string
+  interesseManutencao: string
+  recomendacao: Recomendacao | null
 }
+
+export interface Recomendacao {
+  pacote: string
+  justificativa: string
+  casoEspecial: boolean
+}
+
+// Campos que mudam a recomendação da IA: ao alterá-los, a recomendação é descartada.
+const CAMPOS_RECOMENDACAO: (keyof BriefingData)[] = [
+  'mercado',
+  'tipo',
+  'outroTipo',
+  'produtosFaixa',
+  'extras',
+  'secoes',
+  'objetivo',
+  'estilo',
+  'pacoteEscolhido',
+]
 
 export const INITIAL_BRIEFING_DATA: BriefingData = {
   tipo: '',
@@ -45,9 +71,16 @@ export const INITIAL_BRIEFING_DATA: BriefingData = {
   investimento: '',
   nome: '',
   whatsapp: '',
+  mercado: '',
+  pacoteEscolhido: '',
+  investimentoLivre: '',
+  email: '',
+  interesseManutencao: '',
+  recomendacao: null,
 }
 
 export type StepKey =
+  | 'mercado'
   | 'tipo'
   | 'condicional_loja'
   | 'condicional_cardapio'
@@ -157,7 +190,10 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
 
   // Lista dinâmica de etapas ativas conforme o tipo de site
   const getActiveSteps = (currentData: BriefingData): StepMeta[] => {
-    const steps: StepMeta[] = [{ key: 'tipo', title: 'Tipo de site', shortLabel: 'Tipo' }]
+    const steps: StepMeta[] = [
+      { key: 'mercado', title: 'Mercado', shortLabel: 'Mercado' },
+      { key: 'tipo', title: 'Tipo de site', shortLabel: 'Tipo' },
+    ]
 
     if (currentData.tipo === 'Loja virtual') {
       steps.push({
@@ -181,7 +217,7 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
       { key: 'conteudo', title: 'Conteúdo que já possui', shortLabel: 'Conteúdo' },
       { key: 'extras', title: 'Funcionalidades extras', shortLabel: 'Extras' },
       { key: 'prazo', title: 'Prazo desejado', shortLabel: 'Prazo' },
-      { key: 'investimento', title: 'Faixa de investimento', shortLabel: 'Investimento' },
+      { key: 'investimento', title: 'Pacotes', shortLabel: 'Pacotes' },
       { key: 'contato', title: 'Seus dados de contato', shortLabel: 'Contato' },
       { key: 'resumo', title: 'Resumo e envio', shortLabel: 'Resumo' },
     )
@@ -194,7 +230,14 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
   const activeStep = activeSteps[safeIndex] || activeSteps[0]
 
   const updateData = (fields: Partial<BriefingData>) => {
-    setData((prev) => ({ ...prev, ...fields }))
+    const mudaRecomendacao = Object.keys(fields).some((k) =>
+      CAMPOS_RECOMENDACAO.includes(k as keyof BriefingData),
+    )
+    setData((prev) => {
+      const next = { ...prev, ...fields }
+      if (mudaRecomendacao) next.recomendacao = null
+      return next
+    })
   }
 
   const goNext = () => {
