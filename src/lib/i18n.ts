@@ -288,6 +288,13 @@ const EN: Record<string, string> = {
     'Choose your market. This sets the language, currency and packages shown.',
   Sugerido: 'Suggested',
   'Continuar com o mercado selecionado.': 'Continue with the selected market.',
+  Carregando: 'Loading',
+  'Carregando...': 'Loading...',
+  'Seu projeto tem particularidades: nossa equipe pode enviar uma proposta personalizada — a escolha do pacote continua livre.':
+    'Your project has particularities: our team can send a tailored proposal — the package choice remains free.',
+  Manutenção: 'Maintenance',
+  'Sim, quero saber mais': 'Yes, tell me more',
+  'Não por enquanto': 'Not for now',
 }
 
 /** Retorna uma função de tradução para o idioma informado. */

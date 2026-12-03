@@ -91,7 +91,7 @@ export type StepKey =
   | 'conteudo'
   | 'extras'
   | 'prazo'
-  | 'investimento'
+  | 'pacotes'
   | 'contato'
   | 'resumo'
 
@@ -217,7 +217,7 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
       { key: 'conteudo', title: 'Conteúdo que já possui', shortLabel: 'Conteúdo' },
       { key: 'extras', title: 'Funcionalidades extras', shortLabel: 'Extras' },
       { key: 'prazo', title: 'Prazo desejado', shortLabel: 'Prazo' },
-      { key: 'investimento', title: 'Pacotes', shortLabel: 'Pacotes' },
+      { key: 'pacotes', title: 'Pacotes', shortLabel: 'Pacotes' },
       { key: 'contato', title: 'Seus dados de contato', shortLabel: 'Contato' },
       { key: 'resumo', title: 'Resumo e envio', shortLabel: 'Resumo' },
     )

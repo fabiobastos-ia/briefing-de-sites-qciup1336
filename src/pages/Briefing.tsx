@@ -199,13 +199,11 @@ const CONTEUDO_OPCOES = [
 
 const PRAZOS = ['Urgente (até 2 semanas)', 'Em 1 mês', 'Em 2 a 3 meses', 'Sem pressa']
 
-const FAIXAS_INVESTIMENTO = [
-  'Até R$ 2.000',
-  'R$ 2.000 a R$ 5.000',
-  'R$ 5.000 a R$ 10.000',
-  'Acima de R$ 10.000',
-  'Ainda não defini',
-]
+import { EtapaMercado } from '@/components/briefing/EtapaMercado'
+import EtapaPacotes from '@/components/briefing/EtapaPacotes'
+import { validarContato } from '@/lib/contato'
+import { localeFromMercado } from '@/lib/i18n'
+import { enviarBriefingComercial } from '@/services/comercial'
 
 export default function Briefing() {
   const {
@@ -223,22 +221,35 @@ export default function Briefing() {
   } = useBriefing()
 
   const navigate = useNavigate()
+  const t = makeT(localeFromMercado(data.mercado))
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [contactErrors, setContactErrors] = useState<{ nome?: string; whatsapp?: string }>({})
-  const [contactTouched, setContactTouched] = useState<{ nome?: boolean; whatsapp?: boolean }>({})
+  const [contactErrors, setContactErrors] = useState<{
+    nome?: string
+    whatsapp?: string
+    email?: string
+  }>({})
+  const [contactTouched, setContactTouched] = useState<{
+    nome?: boolean
+    whatsapp?: boolean
+    email?: boolean
+  }>({})
 
   const outroTipoId = useId()
   const negocioId = useId()
   const nomeClienteId = useId()
   const whatsappClienteId = useId()
+  const emailClienteId = useId()
 
   useEffect(() => {
-    document.title = `${activeStep.title} | Briefing Orvy Lab`
-  }, [activeStep.title])
+    document.title = `${t(activeStep.title)} | Briefing Orvy Lab`
+  }, [activeStep.title, t])
 
   // Validação da etapa atual para habilitar "Continuar"
   const isStepValid = (): boolean => {
     switch (activeStep.key) {
+      case 'mercado':
+        return !!data.mercado
+
       case 'tipo':
         if (!data.tipo) return false
         if (data.tipo === 'Outro' && (!data.outroTipo || data.outroTipo.trim().length === 0)) {
@@ -275,14 +286,12 @@ export default function Briefing() {
       case 'prazo':
         return !!data.prazo
 
-      case 'investimento':
-        return !!data.investimento
+      case 'pacotes':
+        return true // pode seguir sem escolher pacote (recomendação/valor livre opcionais)
 
       case 'contato': {
-        const cleanPhone = cleanPhoneDigits(data.whatsapp)
-        const validName = data.nome.trim().length >= 2
-        const validPhone = cleanPhone.length >= 10 && cleanPhone.length <= 11
-        return validName && validPhone
+        const erros = validarContato(data)
+        return !erros.nome && !erros.whatsapp
       }
 
       case 'resumo':
@@ -295,26 +304,18 @@ export default function Briefing() {
 
   // Tratamento da validação de contato
   const validateContactFields = () => {
-    const errors: { nome?: string; whatsapp?: string } = {}
-    if (!data.nome || data.nome.trim().length < 2) {
-      errors.nome = 'Por favor, informe seu nome (mínimo 2 caracteres).'
-    }
-    const cleanPhone = cleanPhoneDigits(data.whatsapp)
-    if (!cleanPhone || cleanPhone.length < 10 || cleanPhone.length > 11) {
-      errors.whatsapp = 'Informe um WhatsApp válido com DDD, ex: (51) 99999-9999.'
-    }
-    setContactErrors(errors)
-    return Object.keys(errors).length === 0
+    setContactErrors(validarContato(data))
+    return Object.keys(validarContato(data)).length === 0
   }
 
-  const handleContactBlur = (field: 'nome' | 'whatsapp') => {
+  const handleContactBlur = (field: 'nome' | 'whatsapp' | 'email') => {
     setContactTouched((prev) => ({ ...prev, [field]: true }))
     validateContactFields()
   }
 
   const handleNextClick = () => {
     if (activeStep.key === 'contato') {
-      setContactTouched({ nome: true, whatsapp: true })
+      setContactTouched({ nome: true, whatsapp: true, email: true })
       if (!validateContactFields()) return
     }
     goNext()
@@ -324,26 +325,34 @@ export default function Briefing() {
   const handleSendWhatsApp = async () => {
     setIsSubmitting(true)
     try {
-      // 1. Salvar no PocketBase
-      const saveRes = await saveBriefing(data)
-      if (!saveRes.success) {
-        toast.warning('Aviso: o briefing foi preparado mas houve falha ao registrar cópia online.')
+      let message: string
+      try {
+        // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)
+        const res = await enviarBriefingComercial(data)
+        message = res.mensagem
+      } catch (comercialErr) {
+        console.error('Falha no endpoint comercial, usando fallback local:', comercialErr)
+        // 2. Fallback: salva direto na coleção e monta mensagem local
+        const saveRes = await saveBriefing(data)
+        if (!saveRes.success) {
+          toast.warning(
+            t('Aviso: o briefing foi preparado mas houve falha ao registrar cópia online.'),
+          )
+        }
+        message = buildWhatsAppMessage(data)
       }
 
-      // 2. Montar mensagem e abrir WhatsApp
-      const message = buildWhatsAppMessage(data)
+      // 3. Abrir WhatsApp
       const encoded = encodeURIComponent(message)
       const whatsappUrl = `https://wa.me/5551992276199?text=${encoded}`
-
-      // Abrir em nova aba
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
 
-      // 3. Marcar como enviado e redirecionar para confirmação
+      // 4. Marcar como enviado e redirecionar para confirmação
       setEnviado(true)
       navigate('/confirmacao')
     } catch (err) {
       console.error('Erro ao enviar:', err)
-      toast.error('Ocorreu um erro ao processar o envio. Tente novamente.')
+      toast.error(t('Ocorreu um erro ao processar o envio. Tente novamente.'))
     } finally {
       setIsSubmitting(false)
     }
