@@ -11,6 +11,7 @@ export interface PacoteComercial {
   resumo: string
   prazo_entrega: string
   funcionalidades: string[]
+  perfil_cliente: string
   provisorio: boolean
 }
 
@@ -34,6 +35,7 @@ export async function listarPacotes(mercado: Mercado): Promise<PacoteComercial[]
     resumo: String(r.resumo ?? ''),
     prazo_entrega: String(r.prazo_entrega ?? ''),
     funcionalidades: Array.isArray(r.funcionalidades) ? r.funcionalidades.map(String) : [],
+    perfil_cliente: String(r.perfil_cliente ?? ''),
     provisorio: Boolean(r.provisorio),
   }))
 }

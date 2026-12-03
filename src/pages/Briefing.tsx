@@ -14,7 +14,6 @@ import {
   Pencil,
   Send,
   Loader2,
-  CheckCircle2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -199,10 +198,10 @@ const CONTEUDO_OPCOES = [
 
 const PRAZOS = ['Urgente (até 2 semanas)', 'Em 1 mês', 'Em 2 a 3 meses', 'Sem pressa']
 
-import { EtapaMercado } from '@/components/briefing/EtapaMercado'
+import EtapaMercado from '@/components/briefing/EtapaMercado'
 import EtapaPacotes from '@/components/briefing/EtapaPacotes'
 import { validarContato } from '@/lib/contato'
-import { localeFromMercado } from '@/lib/i18n'
+import { localeFromMercado, makeT } from '@/lib/i18n'
 import { enviarBriefingComercial } from '@/services/comercial'
 
 export default function Briefing() {
@@ -328,7 +327,7 @@ export default function Briefing() {
       let message: string
       try {
         // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)
-        const res = await enviarBriefingComercial(data)
+        const res = await enviarBriefingComercial((data.mercado || 'br') as 'br' | 'eu', data)
         message = res.mensagem
       } catch (comercialErr) {
         console.error('Falha no endpoint comercial, usando fallback local:', comercialErr)
@@ -437,6 +436,9 @@ export default function Briefing() {
         {/* Coluna Direita: Pergunta Atual */}
         <div className="w-full lg:col-span-8 max-w-[640px] mx-auto flex flex-col min-h-[420px] sm:min-h-[520px] lg:min-h-0">
           <div key={activeStep.key} className={`step-viewport ${animationClass}`}>
+            {/* ETAPA 0: MERCADO (BR/EU) */}
+            {activeStep.key === 'mercado' && <EtapaMercado />}
+
             {/* ETAPA 1: TIPO DE SITE */}
             {activeStep.key === 'tipo' && (
               <div className="space-y-4">
@@ -1094,42 +1096,9 @@ export default function Briefing() {
               </div>
             )}
 
-            {/* ETAPA: FAIXA DE INVESTIMENTO */}
-            {activeStep.key === 'investimento' && (
-              <div className="space-y-3">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Orçamento
-                  </span>
-                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Qual a faixa de investimento prevista?
-                  </h1>
-                  <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Isso nos permite sugerir a solução mais eficiente dentro da sua expectativa.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {FAIXAS_INVESTIMENTO.map((faixa) => {
-                    const isSelected = data.investimento === faixa
-                    return (
-                      <button
-                        key={faixa}
-                        type="button"
-                        onClick={() => updateData({ investimento: faixa })}
-                        className={`min-h-[40px] px-3 py-1.5 rounded-2xl border text-left font-semibold text-sm transition-all flex items-center justify-between ${
-                          isSelected
-                            ? 'bg-primary text-[#06251F] border-primary shadow-glow animate-chip-pop'
-                            : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
-                        }`}
-                      >
-                        <span>{faixa}</span>
-                        {isSelected && <Check className="size-4 stroke-[3]" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+            {/* ETAPA: PACOTES E INVESTIMENTO (catálogo do mercado ativo) */}
+            {activeStep.key === 'pacotes' && data.mercado && (
+              <EtapaPacotes mercado={data.mercado as 'br' | 'eu'} />
             )}
 
             {/* ETAPA: NOME E WHATSAPP DO CLIENTE */}
@@ -1165,7 +1134,7 @@ export default function Briefing() {
                     />
                     {contactTouched.nome && contactErrors.nome && (
                       <p className="text-xs text-destructive font-medium mt-1">
-                        {contactErrors.nome}
+                        {t(contactErrors.nome)}
                       </p>
                     )}
                   </div>
@@ -1192,9 +1161,67 @@ export default function Briefing() {
                     />
                     {contactTouched.whatsapp && contactErrors.whatsapp && (
                       <p className="text-xs text-destructive font-medium mt-1">
-                        {contactErrors.whatsapp}
+                        {t(contactErrors.whatsapp)}
                       </p>
                     )}
+                  </div>
+
+                  {/* E-mail (opcional, validação simples) */}
+                  <div className="space-y-1">
+                    <Label
+                      htmlFor={emailClienteId}
+                      className="text-sm font-semibold text-[#F2F4FA]"
+                    >
+                      {t('E-mail (opcional)')}
+                    </Label>
+                    <Input
+                      id={emailClienteId}
+                      type="email"
+                      value={data.email}
+                      onChange={(e) => updateData({ email: e.target.value })}
+                      onBlur={() => handleContactBlur('email')}
+                      placeholder="voce@empresa.com"
+                      autoComplete="email"
+                      aria-invalid={!!(contactTouched.email && contactErrors.email)}
+                      className="bg-[#151926] border-[#2A3047] text-[#F2F4FA] focus-visible:ring-primary h-10 text-base"
+                    />
+                    {contactTouched.email && contactErrors.email && (
+                      <p className="text-xs text-destructive font-medium mt-1">
+                        {t(contactErrors.email)}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Interesse em manutenção (SIM/NÃO, sem preço) */}
+                  <div className="space-y-2 pt-2 border-t border-[#2A3047]/60">
+                    <p className="text-sm font-semibold text-[#F2F4FA]">
+                      {t('Quero saber sobre planos de manutenção')}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 max-w-[320px]">
+                      {[
+                        { value: 'Sim', label: t('Sim, quero saber mais') },
+                        { value: 'Não', label: t('Não por enquanto') },
+                      ].map((opt) => {
+                        const isSelected = data.interesseManutencao === opt.value
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() =>
+                              updateData({ interesseManutencao: isSelected ? '' : opt.value })
+                            }
+                            className={`min-h-[38px] px-3 py-1.5 rounded-full border text-sm font-bold transition-all text-center ${
+                              isSelected
+                                ? 'bg-primary text-[#06251F] border-primary shadow-glow animate-chip-pop'
+                                : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1428,18 +1455,15 @@ export default function Briefing() {
                     </Button>
                   </div>
 
-                  {/* Bloco Prazo e Investimento */}
+                  {/* Bloco Prazo */}
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Prazo e Investimento
+                        {t('Prazo')}
                       </p>
                       <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                        Prazo:{' '}
-                        <span className="font-normal text-muted-foreground">{data.prazo}</span> ·
-                        Orçamento:{' '}
                         <span className="font-normal text-muted-foreground">
-                          {data.investimento}
+                          {data.prazo || t('Não informado')}
                         </span>
                       </p>
                     </div>
@@ -1448,11 +1472,114 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('prazo', true)}
-                      aria-label="Editar prazo e investimento"
+                      aria-label={t('Editar prazo')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
+                    </Button>
+                  </div>
+
+                  {/* Bloco Mercado */}
+                  <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t('Mercado')}
+                      </p>
+                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
+                        {data.mercado === 'eu'
+                          ? 'Europa (€)'
+                          : data.mercado === 'br'
+                            ? 'Brasil (R$)'
+                            : t('Não informado')}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => goToStepKey('mercado', true)}
+                      aria-label={t('Editar mercado')}
+                      className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
+                    >
+                      <Pencil className="size-3.5 mr-1" />
+                      {t('Editar')}
+                    </Button>
+                  </div>
+
+                  {/* Bloco Pacote escolhido */}
+                  <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t('Pacote escolhido')}
+                      </p>
+                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
+                        {data.pacoteEscolhido
+                          ? data.pacoteEscolhido.charAt(0).toUpperCase() +
+                            data.pacoteEscolhido.slice(1)
+                          : t('Não escolhido')}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => goToStepKey('pacotes', true)}
+                      aria-label={t('Editar pacote')}
+                      className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
+                    >
+                      <Pencil className="size-3.5 mr-1" />
+                      {t('Editar')}
+                    </Button>
+                  </div>
+
+                  {/* Bloco Recomendação da IA (justificativa curta) */}
+                  <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t('Recomendação da IA')}
+                      </p>
+                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
+                        <span className="font-normal text-muted-foreground">
+                          {data.recomendacao?.justificativa || t('Não informado')}
+                        </span>
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => goToStepKey('pacotes', true)}
+                      aria-label={t('Editar recomendação')}
+                      className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
+                    >
+                      <Pencil className="size-3.5 mr-1" />
+                      {t('Editar')}
+                    </Button>
+                  </div>
+
+                  {/* Bloco Investimento estimado (copiado dos dados do pacote) */}
+                  <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t('Investimento estimado')}
+                      </p>
+                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
+                        <span className="font-normal text-muted-foreground">
+                          {data.investimento || data.investimentoLivre || t('Não informado')}
+                        </span>
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => goToStepKey('pacotes', true)}
+                      aria-label={t('Editar investimento')}
+                      className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
+                    >
+                      <Pencil className="size-3.5 mr-1" />
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1460,10 +1587,21 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Seus Dados de Contato
+                        {t('Seus Dados de Contato')}
                       </p>
                       <p className="text-base font-bold text-[#F2F4FA] mt-1">{data.nome}</p>
                       <p className="text-xs text-primary font-medium mt-0.5">{data.whatsapp}</p>
+                      {data.email && (
+                        <p className="text-xs text-muted-foreground mt-0.5">{data.email}</p>
+                      )}
+                      {data.interesseManutencao && (
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {t('Interesse em manutenção')}:{' '}
+                          {data.interesseManutencao === 'Sim'
+                            ? t('Sim, quero saber mais')
+                            : t('Não por enquanto')}
+                        </p>
+                      )}
                     </div>
                     <Button
                       type="button"

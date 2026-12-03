@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import Index from './pages/Index'
 import Briefing from './pages/Briefing'
 import Confirmacao from './pages/Confirmacao'
+import Admin from './pages/Admin'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import { BriefingProvider } from './context/BriefingContext'
@@ -20,6 +21,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/briefing" element={<Briefing />} />
             <Route path="/confirmacao" element={<Confirmacao />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

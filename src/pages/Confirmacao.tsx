@@ -3,17 +3,19 @@ import { Link, useNavigate } from 'react-router-dom'
 import { MessageSquare, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBriefing } from '@/context/BriefingContext'
+import { localeFromMercado, makeT } from '@/lib/i18n'
 
 export default function Confirmacao() {
-  const { enviado, resetBriefing } = useBriefing()
+  const { data, enviado, resetBriefing } = useBriefing()
   const navigate = useNavigate()
+  const t = makeT(localeFromMercado(data.mercado))
 
   useEffect(() => {
-    document.title = 'Briefing Enviado com Sucesso | Orvy Lab'
+    document.title = `${t('Briefing Enviado com Sucesso')} | Orvy Lab`
     if (!enviado) {
       navigate('/', { replace: true })
     }
-  }, [enviado, navigate])
+  }, [enviado, navigate, t])
 
   const handleRestart = () => {
     resetBriefing()
@@ -51,13 +53,27 @@ export default function Confirmacao() {
 
         {/* Título e mensagem */}
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F2F4FA] mb-4">
-          Recebemos seu briefing!
+          {t('Recebemos seu briefing!')}
         </h1>
 
-        <p className="text-base sm:text-lg text-[#9AA3C0] leading-relaxed mb-8 max-w-[460px]">
-          Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no
-          WhatsApp, chame a gente pelo botão abaixo.
+        <p className="text-base sm:text-lg text-[#9AA3C0] leading-relaxed mb-6 max-w-[460px]">
+          {t(
+            'Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no WhatsApp, chame a gente pelo botão abaixo.',
+          )}
         </p>
+
+        {/* Linha de caso especial: proposta personalizada pelo time */}
+        {data.recomendacao?.casoEspecial && (
+          <p
+            role="status"
+            className="mb-8 px-4 py-3 rounded-2xl border border-amber-300/40 bg-amber-300/10 text-sm text-amber-200 max-w-[460px] flex items-start gap-2 text-left"
+          >
+            <span aria-hidden="true">✨</span>
+            <span>
+              {t('Nosso time vai analisar seu projeto e enviar uma proposta personalizada.')}
+            </span>
+          </p>
+        )}
 
         {/* Botões de Ação */}
         <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full max-w-[400px]">
@@ -73,7 +89,7 @@ export default function Confirmacao() {
               className="inline-flex items-center justify-center gap-2.5"
             >
               <MessageSquare className="size-5" aria-hidden="true" />
-              <span>Falar no WhatsApp</span>
+              <span>{t('Falar no WhatsApp')}</span>
             </a>
           </Button>
 
@@ -84,7 +100,7 @@ export default function Confirmacao() {
             className="w-full sm:w-auto h-12 rounded-xl text-muted-foreground hover:text-foreground hover:bg-[#1C2133] font-semibold text-sm"
           >
             <RotateCcw className="size-4 mr-2" aria-hidden="true" />
-            Recomeçar
+            {t('Recomeçar')}
           </Button>
         </div>
       </div>

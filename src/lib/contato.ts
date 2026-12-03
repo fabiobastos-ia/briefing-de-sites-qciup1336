@@ -24,7 +24,7 @@ export function validarContato(
   const digitos = cleanPhoneDigits(data.whatsapp || '')
   if (data.mercado === 'eu') {
     if (digitos.length < 7 || digitos.length > 15) {
-      errors.whatsapp = 'Informe um telefone válido com código do país (7 a 15 dígitos).'
+      errors.whatsapp = 'Informe um WhatsApp válido com código do país, ex: +44 20 7946 0958.'
     }
   } else if (digitos.length < 10 || digitos.length > 11) {
     errors.whatsapp = 'Informe um WhatsApp válido com DDD, ex: (51) 99999-9999.'
@@ -32,7 +32,7 @@ export function validarContato(
 
   const email = (data.email || '').trim()
   if (email && !EMAIL_REGEX.test(email)) {
-    errors.email = 'Informe um e-mail válido ou deixe o campo em branco.'
+    errors.email = 'Informe um e-mail válido ou deixe em branco.'
   }
 
   return errors
