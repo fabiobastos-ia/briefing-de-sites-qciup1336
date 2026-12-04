@@ -248,6 +248,236 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
       caso_especial: 'Propuesta personalizada (caso especial)',
     },
   }
+  // VALORES: tradução dos valores gravados (chaves em pt) para a mensagem do WhatsApp.
+  // Chaves espelham os dicionários EN/ES de src/lib/i18n.ts; valor não mapeado vai como está.
+  const VALORES_EN = {
+    // Tipos de site
+    Institucional: 'Corporate',
+    'Loja virtual': 'Online store',
+    'Landing page': 'Landing page',
+    Portfólio: 'Portfolio',
+    'Cardápio digital': 'Digital menu',
+    'Sistema/Painel': 'System/Dashboard',
+    Outro: 'Other',
+    // Faixas de produtos
+    'Até 20': 'Up to 20',
+    '20 a 100': '20 to 100',
+    '100 a 500': '100 to 500',
+    'Mais de 500': 'More than 500',
+    // Meios de pagamento
+    Pix: 'Pix',
+    'Cartão de crédito': 'Credit card',
+    Boleto: 'Boleto',
+    'Mercado Pago / PagSeguro': 'Mercado Pago / PagSeguro',
+    'Link de pagamento': 'Payment link',
+    'Ainda não sei': "Don't know yet",
+    // Categorias do cardápio
+    Entradas: 'Starters',
+    'Pratos principais': 'Main dishes',
+    'Hambúrgueres/Pizzas': 'Burgers/Pizzas',
+    Bebidas: 'Drinks',
+    Sobremesas: 'Desserts',
+    'Combos e promoções': 'Combos and promotions',
+    Outros: 'Others',
+    // Delivery e entregas
+    Sim: 'Yes',
+    Não: 'No',
+    'Pelo WhatsApp': 'Via WhatsApp',
+    'Pelo site': 'Via website',
+    'Por telefone': 'By phone',
+    // Ramos
+    Alimentação: 'Food',
+    'Beleza e estética': 'Beauty and aesthetics',
+    Saúde: 'Health',
+    Moda: 'Fashion',
+    Serviços: 'Services',
+    Educação: 'Education',
+    Tecnologia: 'Technology',
+    Construção: 'Construction',
+    Automotivo: 'Automotive',
+    // Objetivos
+    'Vender mais': 'Sell more',
+    'Atrair novos clientes': 'Attract new customers',
+    'Passar credibilidade': 'Build credibility',
+    'Mostrar meus trabalhos': 'Showcase my work',
+    'Receber orçamentos e contatos': 'Receive quotes and contacts',
+    'Automatizar pedidos/agendamentos': 'Automate orders/bookings',
+    // Seções
+    Home: 'Home',
+    'Sobre nós': 'About us',
+    Equipe: 'Team',
+    Depoimentos: 'Testimonials',
+    Galeria: 'Gallery',
+    Blog: 'Blog',
+    FAQ: 'FAQ',
+    Contato: 'Contact',
+    'Vitrine/Catálogo': 'Showcase/Catalogue',
+    'Página de produto': 'Product page',
+    Carrinho: 'Cart',
+    Checkout: 'Checkout',
+    'Cupons e promoções': 'Coupons and promotions',
+    'Rastreio de pedido': 'Order tracking',
+    Hero: 'Hero',
+    Benefícios: 'Benefits',
+    'Prova social': 'Social proof',
+    'Oferta/Preços': 'Offer/Prices',
+    'Formulário de contato': 'Contact form',
+    Início: 'Start',
+    Sobre: 'About',
+    Projetos: 'Projects',
+    'Destaques do dia': "Today's highlights",
+    'Cardápio completo': 'Full menu',
+    Avaliações: 'Reviews',
+    'Contato/WhatsApp': 'Contact/WhatsApp',
+    Login: 'Login',
+    Dashboard: 'Dashboard',
+    'Módulos personalizados': 'Custom modules',
+    Relatórios: 'Reports',
+    Configurações: 'Settings',
+    // Estilos
+    'Moderno e minimalista': 'Modern and minimalist',
+    'Elegante e sofisticado': 'Elegant and sophisticated',
+    'Divertido e colorido': 'Fun and colourful',
+    'Corporativo e confiável': 'Corporate and trustworthy',
+    'Ousado e impactante': 'Bold and striking',
+    'Clássico e aconchegante': 'Classic and cosy',
+    // Paletas
+    'Neon noturno': 'Neon night',
+    Oceano: 'Ocean',
+    Terracota: 'Terracotta',
+    Floresta: 'Forest',
+    'Minimal preto e branco': 'Minimal black and white',
+    'Dourado royal': 'Royal gold',
+    // Materiais
+    Logo: 'Logo',
+    'Fotos dos produtos/serviços': 'Photos of products/services',
+    'Textos prontos': 'Ready texts',
+    'Domínio próprio': 'Own domain',
+    'Perfis nas redes sociais': 'Social media profiles',
+    'Ainda não tenho nada': "I don't have anything yet",
+    // Extras
+    'Pagamentos online': 'Online payments',
+    'Área administrativa': 'Admin area',
+    // Prazos
+    'Urgente (até 2 semanas)': 'Urgent (within 2 weeks)',
+    'Em 1 mês': 'In 1 month',
+    'Em 2 a 3 meses': 'In 2 to 3 months',
+    'Sem pressa': 'No rush',
+  }
+  const VALORES_ES = {
+    // Tipos de site
+    Institucional: 'Corporativo',
+    'Loja virtual': 'Tienda online',
+    'Landing page': 'Landing page',
+    Portfólio: 'Portafolio',
+    'Cardápio digital': 'Menú digital',
+    'Sistema/Painel': 'Sistema/Panel',
+    Outro: 'Otro',
+    // Faixas de produtos
+    'Até 20': 'Hasta 20',
+    '20 a 100': '20 a 100',
+    '100 a 500': '100 a 500',
+    'Mais de 500': 'Más de 500',
+    // Meios de pagamento
+    Pix: 'Pix',
+    'Cartão de crédito': 'Tarjeta de crédito',
+    Boleto: 'Boleto',
+    'Mercado Pago / PagSeguro': 'Mercado Pago / PagSeguro',
+    'Link de pagamento': 'Enlace de pago',
+    'Ainda não sei': 'Aún no lo sé',
+    // Categorias do cardápio
+    Entradas: 'Entrantes',
+    'Pratos principais': 'Platos principales',
+    'Hambúrgueres/Pizzas': 'Hamburguesas/Pizzas',
+    Bebidas: 'Bebidas',
+    Sobremesas: 'Postres',
+    'Combos e promoções': 'Combos y promociones',
+    Outros: 'Otros',
+    // Delivery e entregas
+    Sim: 'Sí',
+    Não: 'No',
+    'Pelo WhatsApp': 'Por WhatsApp',
+    'Pelo site': 'Por el sitio web',
+    'Por telefone': 'Por teléfono',
+    // Ramos
+    Alimentação: 'Alimentación',
+    'Beleza e estética': 'Belleza y estética',
+    Saúde: 'Salud',
+    Moda: 'Moda',
+    Serviços: 'Servicios',
+    Educação: 'Educación',
+    Tecnologia: 'Tecnología',
+    Construção: 'Construcción',
+    Automotivo: 'Automoción',
+    // Objetivos
+    'Vender mais': 'Vender más',
+    'Atrair novos clientes': 'Atraer nuevos clientes',
+    'Passar credibilidade': 'Transmitir credibilidad',
+    'Mostrar meus trabalhos': 'Mostrar mis trabajos',
+    'Receber orçamentos e contatos': 'Recibir presupuestos y contactos',
+    'Automatizar pedidos/agendamentos': 'Automatizar pedidos/reservas',
+    // Seções
+    Home: 'Inicio',
+    'Sobre nós': 'Sobre nosotros',
+    Equipe: 'Equipo',
+    Depoimentos: 'Testimonios',
+    Galeria: 'Galería',
+    Blog: 'Blog',
+    FAQ: 'FAQ',
+    Contato: 'Contacto',
+    'Vitrine/Catálogo': 'Vitrina/Catálogo',
+    'Página de produto': 'Página de producto',
+    Carrinho: 'Carrito',
+    Checkout: 'Checkout',
+    'Cupons e promoções': 'Cupones y promociones',
+    'Rastreio de pedido': 'Seguimiento de pedidos',
+    Hero: 'Hero',
+    Benefícios: 'Beneficios',
+    'Prova social': 'Prueba social',
+    'Oferta/Preços': 'Oferta/Precios',
+    'Formulário de contato': 'Formulario de contacto',
+    Início: 'Inicio',
+    Sobre: 'Acerca de',
+    Projetos: 'Proyectos',
+    'Destaques do dia': 'Destacados del día',
+    'Cardápio completo': 'Menú completo',
+    Avaliações: 'Reseñas',
+    'Contato/WhatsApp': 'Contacto/WhatsApp',
+    Login: 'Acceso',
+    Dashboard: 'Panel',
+    'Módulos personalizados': 'Módulos personalizados',
+    Relatórios: 'Informes',
+    Configurações: 'Configuración',
+    // Estilos
+    'Moderno e minimalista': 'Moderno y minimalista',
+    'Elegante e sofisticado': 'Elegante y sofisticado',
+    'Divertido e colorido': 'Divertido y colorido',
+    'Corporativo e confiável': 'Corporativo y confiable',
+    'Ousado e impactante': 'Audaz e impactante',
+    'Clássico e aconchegante': 'Clásico y acogedor',
+    // Paletas
+    'Neon noturno': 'Neón nocturno',
+    Oceano: 'Océano',
+    Terracota: 'Terracota',
+    Floresta: 'Bosque',
+    'Minimal preto e branco': 'Minimalista blanco y negro',
+    'Dourado royal': 'Dorado real',
+    // Materiais
+    Logo: 'Logo',
+    'Fotos dos produtos/serviços': 'Fotos de productos/servicios',
+    'Textos prontos': 'Textos listos',
+    'Domínio próprio': 'Dominio propio',
+    'Perfis nas redes sociais': 'Perfiles en redes sociales',
+    'Ainda não tenho nada': 'Todavía no tengo nada',
+    // Extras
+    'Pagamentos online': 'Pagos online',
+    'Área administrativa': 'Área administrativa',
+    // Prazos
+    'Urgente (até 2 semanas)': 'Urgente (hasta 2 semanas)',
+    'Em 1 mês': 'En 1 mes',
+    'Em 2 a 3 meses': 'En 2 a 3 meses',
+    'Sem pressa': 'Sin prisa',
+  }
   const pick = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   const arr = (v, max) => {
     if (!Array.isArray(v)) return []
@@ -319,6 +549,10 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
 
   const t = TEXTOS[chave]
   const L = ROT[chave]
+  // Tradução dos VALORES gravados (chaves em pt) para o idioma da mensagem.
+  const V = chave === 'en' ? VALORES_EN : chave === 'es' ? VALORES_ES : null
+  const tv = (v) => (V && V[v] ? V[v] : v)
+  const tva = (lista) => lista.map(tv).join(', ')
   const esc = SLUGS.includes(pick(b.pacoteEscolhido, 20)) ? pick(b.pacoteEscolhido, 20) : ''
   const upgradeDe = esc && RANK[esc] < RANK[rec] ? esc : null
   let texto = t[rec]
@@ -344,36 +578,36 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
   // Mensagem do WhatsApp montada no servidor, no idioma escolhido pelo visitante.
   const linhas = [L.titulo, '']
   linhas.push(`*${L.mercado}:* ${L[mercado]}`)
-  linhas.push(`*${L.tipo}:* ${tipo}`)
+  linhas.push(`*${L.tipo}:* ${tv(tipo)}`)
   if (tipo === 'Outro' && pick(b.outroTipo, 500)) {
     linhas.push(`*${L.descricao}:* ${pick(b.outroTipo, 500)}`)
   }
   if (tipo === 'Loja virtual') {
-    if (produtos) linhas.push(`*${L.produtos}:* ${produtos}`)
+    if (produtos) linhas.push(`*${L.produtos}:* ${tv(produtos)}`)
     const pag = arr(b.meiosPagamento, 20)
-    if (pag.length) linhas.push(`*${L.pagamentos}:* ${pag.join(', ')}`)
+    if (pag.length) linhas.push(`*${L.pagamentos}:* ${tva(pag)}`)
   }
   if (tipo === 'Cardápio digital') {
     const cat = arr(b.categoriasCardapio, 20)
-    if (cat.length) linhas.push(`*${L.categorias}:* ${cat.join(', ')}`)
+    if (cat.length) linhas.push(`*${L.categorias}:* ${tva(cat)}`)
     const del = pick(b.delivery, 20)
     if (del) {
       const entrega = arr(b.entrega, 10)
       linhas.push(
-        `*${L.delivery}:* ${del}${del === 'Sim' && entrega.length ? ` (${entrega.join(', ')})` : ''}`,
+        `*${L.delivery}:* ${tv(del)}${del === 'Sim' && entrega.length ? ` (${tva(entrega)})` : ''}`,
       )
     }
   }
-  linhas.push(`*${L.ramo}:* ${pick(b.ramo, 100)}`)
+  linhas.push(`*${L.ramo}:* ${tv(pick(b.ramo, 100))}`)
   linhas.push(`*${L.negocio}:* ${pick(b.negocio, 200)}`)
-  linhas.push(`*${L.objetivo}:* ${objetivo}`)
-  linhas.push(`*${L.secoes}:* ${secoes.length ? secoes.join(', ') : L.nao_informado}`)
-  linhas.push(`*${L.estilo}:* ${estilo}`)
-  linhas.push(`*${L.paleta}:* ${pick(b.paleta, 100)}`)
+  linhas.push(`*${L.objetivo}:* ${tv(objetivo)}`)
+  linhas.push(`*${L.secoes}:* ${secoes.length ? tva(secoes) : L.nao_informado}`)
+  linhas.push(`*${L.estilo}:* ${tv(estilo)}`)
+  linhas.push(`*${L.paleta}:* ${tv(pick(b.paleta, 100))}`)
   const materiais = arr(b.conteudo, 20)
-  linhas.push(`*${L.materiais}:* ${materiais.length ? materiais.join(', ') : L.nenhum}`)
-  linhas.push(`*${L.extras}:* ${extras.length ? extras.join(', ') : L.nenhum}`)
-  linhas.push(`*${L.prazo}:* ${pick(b.prazo, 100)}`)
+  linhas.push(`*${L.materiais}:* ${materiais.length ? tva(materiais) : L.nenhum}`)
+  linhas.push(`*${L.extras}:* ${extras.length ? tva(extras) : L.nenhum}`)
+  linhas.push(`*${L.prazo}:* ${tv(pick(b.prazo, 100))}`)
   linhas.push(`*${L.pacote}:* ${nomeEscolhido || L.nao_informado}`)
   linhas.push(`*${L.recomendacao}:* ${nomeRecomendado}`)
   linhas.push(`*${L.investimento}:* ${investimentoEstimado || investimento}`)

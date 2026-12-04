@@ -4,7 +4,7 @@ import { ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react'
 import logoOrvyLab from '@/assets/file000000007290820ea4762e16aed785d4-81365.png'
 import { Button } from '@/components/ui/button'
 import { useBriefing } from '@/context/BriefingContext'
-import { makeT } from '@/lib/i18n'
+import { isLocale, makeT } from '@/lib/i18n'
 
 // Chips de idioma: escolha explícita do visitante, independente do mercado.
 const IDIOMAS = [
@@ -15,7 +15,7 @@ const IDIOMAS = [
 
 export default function Index() {
   const { data, updateData } = useBriefing()
-  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
+  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
 
   useEffect(() => {
     document.title = t('Orvy Lab | Briefing Rápido para Criação de Sites')

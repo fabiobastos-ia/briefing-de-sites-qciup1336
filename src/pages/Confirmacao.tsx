@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { MessageSquare, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBriefing } from '@/context/BriefingContext'
-import { makeT } from '@/lib/i18n'
+import { isLocale, makeT } from '@/lib/i18n'
 
 export default function Confirmacao() {
   const { data, enviado, resetBriefing } = useBriefing()
   const navigate = useNavigate()
-  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
+  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
 
   useEffect(() => {
     document.title = `${t('Briefing Enviado com Sucesso')} | Orvy Lab`

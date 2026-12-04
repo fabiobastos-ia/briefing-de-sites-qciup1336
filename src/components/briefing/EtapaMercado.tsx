@@ -1,24 +1,25 @@
 import { useEffect, useMemo } from 'react'
 import { Check } from 'lucide-react'
 import { useBriefing } from '@/context/BriefingContext'
-import { detectarMercadoPorFuso, MERCADO_LABEL, type Mercado } from '@/lib/mercado'
+import { detectarMercadoPorFuso, type Mercado } from '@/lib/mercado'
+import { isLocale, makeT } from '@/lib/i18n'
 
 const OPCOES: { value: Mercado; titulo: string; desc: string }[] = [
-  {
-    value: 'br',
-    titulo: 'Brasil',
-    desc: 'Valores em reais (R$) para negócios no Brasil.',
-  },
-  {
-    value: 'eu',
-    titulo: 'Europa',
-    desc: 'Valores em euros (€) para negócios na Europa.',
-  },
+  { value: 'br', titulo: 'Brasil', desc: 'Valores em reais (R$) para negócios no Brasil.' },
+  { value: 'eu', titulo: 'Europa', desc: 'Valores em euros (€) para negócios na Europa.' },
 ]
+
+const MERCADO_LABEL_BASE: Record<Mercado, string> = {
+  br: 'Brasil',
+  eu: 'Europa',
+}
 
 // Etapa de mercado: sugere pelo fuso horário, o cliente confirma com "Continuar".
 export default function EtapaMercado() {
   const { data, updateData } = useBriefing()
+  // Estreitamento seguro do idioma (BriefingData.idioma é string livre).
+  const locale = isLocale(data.idioma) ? data.idioma : 'pt-BR'
+  const t = makeT(locale)
   const sugerido = useMemo(() => detectarMercadoPorFuso(), [])
 
   // Pré-seleciona a sugestão, sem avançar: a confirmação é do cliente.
@@ -37,14 +38,18 @@ export default function EtapaMercado() {
   return (
     <div className="space-y-4">
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-primary">Mercado</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-primary">
+          {t('Mercado')}
+        </span>
         <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-          Em qual mercado o seu negócio está?
+          {t('Em qual mercado o seu negócio está?')}
         </h1>
         <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
           {sugerido
-            ? `Detectamos que você provavelmente está no ${MERCADO_LABEL[sugerido]}. Confirme ou escolha o outro mercado.`
-            : 'Escolha o mercado para ver os valores da sua região.'}
+            ? t(
+                'Detectamos que você provavelmente está no mercado {mercado}. Confirme ou escolha o outro mercado.',
+              ).replace('{mercado}', t(MERCADO_LABEL_BASE[sugerido]))
+            : t('Escolha o mercado para ver os valores da sua região.')}
         </p>
       </div>
 
@@ -64,8 +69,8 @@ export default function EtapaMercado() {
               }`}
             >
               <span className="flex flex-col">
-                <span className="font-bold text-sm text-[#F2F4FA]">{op.titulo}</span>
-                <span className="text-xs text-muted-foreground">{op.desc}</span>
+                <span className="font-bold text-sm text-[#F2F4FA]">{t(op.titulo)}</span>
+                <span className="text-xs text-muted-foreground">{t(op.desc)}</span>
               </span>
               {isSelected && (
                 <span className="size-6 rounded-full bg-primary text-[#06251F] flex items-center justify-center shrink-0 animate-chip-pop">

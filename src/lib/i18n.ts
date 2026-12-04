@@ -45,6 +45,8 @@ const EN: Record<string, string> = {
     'We detected your browser language. You can change it anytime.',
   // Mercado
   Mercado: 'Market',
+  Brasil: 'Brazil',
+  Europa: 'Europe',
   'Em qual mercado o seu negócio está?': 'In which market is your business?',
   'Valores em reais (R$) para negócios no Brasil.':
     'Amounts in reais (R$) for businesses in Brazil.',
@@ -307,6 +309,22 @@ const EN: Record<string, string> = {
   'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199':
     'WhatsApp will open with the pre-filled message to the number (51) 99227-6199',
   Editar: 'Edit',
+  'Ocorreu um erro ao processar o envio. Tente novamente.':
+    'There was an error processing the submission. Please try again.',
+  'Editar tipo de site': 'Edit website type',
+  'Editar produtos e pagamentos da loja': 'Edit store products and payments',
+  'Editar cardápio e delivery': 'Edit menu and delivery',
+  'Editar negócio e ramo': 'Edit business and industry',
+  'Editar objetivo principal': 'Edit main goal',
+  'Editar seções desejadas': 'Edit desired sections',
+  'Editar estilo e cores': 'Edit style and colours',
+  'Editar conteúdo que já possui': 'Edit content you already have',
+  'Editar prazo': 'Edit schedule',
+  'Editar mercado': 'Edit market',
+  'Editar pacote': 'Edit package',
+  'Editar recomendação': 'Edit recommendation',
+  'Editar investimento': 'Edit investment',
+  'Editar dados de contato': 'Edit contact details',
   // Confirmação
   'Recebemos seu briefing!': 'We received your brief!',
   'Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no WhatsApp, chame a gente pelo botão abaixo.':
@@ -323,6 +341,7 @@ const EN: Record<string, string> = {
     'Choose your market. This sets the language, currency and packages shown.',
   Sugerido: 'Suggested',
   'Continuar com o mercado selecionado.': 'Continue with the selected market.',
+  'Progresso do briefing': 'Briefing progress',
   Carregando: 'Loading',
   'Carregando...': 'Loading...',
   'Seu projeto tem particularidades: nossa equipe pode enviar uma proposta personalizada — a escolha do pacote continua livre.':
@@ -391,6 +410,8 @@ const ES: Record<string, string> = {
     'Detectamos el idioma de tu navegador. Puedes cambiarlo cuando quieras.',
   // Mercado
   Mercado: 'Mercado',
+  Brasil: 'Brasil',
+  Europa: 'Europa',
   'Em qual mercado o seu negócio está?': '¿En qué mercado está tu negocio?',
   'Valores em reais (R$) para negócios no Brasil.':
     'Valores en reales (R$) para negocios en Brasil.',
@@ -598,6 +619,23 @@ const ES: Record<string, string> = {
   'Valor que você pretende investir (opcional)': 'Valor que piensas invertir (opcional)',
   'Quanto você pretende investir?': '¿Cuánto piensas invertir?',
   'Pacotes e investimento': 'Paquetes e inversión',
+  Editar: 'Editar',
+  'Ocorreu um erro ao processar o envio. Tente novamente.':
+    'Ocurrió un error al procesar el envío. Inténtalo de nuevo.',
+  'Editar tipo de site': 'Editar tipo de sitio',
+  'Editar produtos e pagamentos da loja': 'Editar productos y pagos de la tienda',
+  'Editar cardápio e delivery': 'Editar menú y delivery',
+  'Editar negócio e ramo': 'Editar negocio y rubro',
+  'Editar objetivo principal': 'Editar objetivo principal',
+  'Editar seções desejadas': 'Editar secciones deseadas',
+  'Editar estilo e cores': 'Editar estilo y colores',
+  'Editar conteúdo que já possui': 'Editar contenido que ya tienes',
+  'Editar prazo': 'Editar plazo',
+  'Editar mercado': 'Editar mercado',
+  'Editar pacote': 'Editar paquete',
+  'Editar recomendação': 'Editar recomendación',
+  'Editar investimento': 'Editar inversión',
+  'Editar dados de contato': 'Editar datos de contacto',
   // Contato
   Contato_titulo: 'Contacto',
   'Quem vai receber a proposta?': '¿Quién recibirá la propuesta?',
@@ -670,6 +708,7 @@ const ES: Record<string, string> = {
     'Elige tu mercado. Esto define la moneda y los paquetes mostrados.',
   Sugerido: 'Sugerido',
   'Continuar com o mercado selecionado.': 'Continuar con el mercado seleccionado.',
+  'Progresso do briefing': 'Progreso del brief',
   Carregando: 'Cargando',
   'Carregando...': 'Cargando...',
   'Seu projeto tem particularidades: nossa equipe pode enviar uma proposta personalizada — a escolha do pacote continua livre.':

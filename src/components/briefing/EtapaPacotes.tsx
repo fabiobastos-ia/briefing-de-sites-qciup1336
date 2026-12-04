@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { useBriefing } from '@/context/BriefingContext'
-import { makeT } from '@/lib/i18n'
+import { isLocale, makeT, type Locale } from '@/lib/i18n'
 import {
   campoPacote,
   funcionalidadesPacote,
@@ -25,7 +25,8 @@ type RecState = 'idle' | 'loading' | 'ready' | 'error'
 // recomendação da IA via backend e opção de valor livre.
 export default function EtapaPacotes({ mercado }: Props) {
   const { data, updateData } = useBriefing()
-  const locale = (data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es'
+  // Estreitamento seguro do idioma (BriefingData.idioma é string livre).
+  const locale: Locale = isLocale(data.idioma) ? data.idioma : 'pt-BR'
   const t = makeT(locale)
 
   const [pacotes, setPacotes] = useState<PacoteComercial[]>([])

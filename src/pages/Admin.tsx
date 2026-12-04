@@ -84,9 +84,8 @@ export default function Admin() {
   const getCampoIdioma = (p: LinhaPacote, base: string): string =>
     String((p as unknown as Record<string, unknown>)[campoIdioma(p, base)] ?? '')
   const setCampoIdioma = (id: string, base: string, valor: string) => {
-    updateLocal(id, {
-      [campoIdioma(pacotes.find((x) => x.id === id) ? base : base, base)]: valor,
-    } as Partial<LinhaPacote>)
+    const campo = campoIdioma(pacotes.find((x) => x.id === id) ?? ({} as LinhaPacote), base)
+    updateLocal(id, { [campo]: valor } as Partial<LinhaPacote>)
   }
   const getFuncIdioma = (p: LinhaPacote): string[] => {
     const k = idiomaPacote === 'pt' ? 'funcionalidades' : `funcionalidades_${idiomaPacote}`

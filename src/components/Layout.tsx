@@ -3,7 +3,7 @@ import { Outlet, useLocation, Link } from 'react-router-dom'
 import { MessageSquare } from 'lucide-react'
 import Logo from './Logo'
 import { useBriefing } from '@/context/BriefingContext'
-import { makeT } from '@/lib/i18n'
+import { isLocale, makeT } from '@/lib/i18n'
 
 // Bandeiras do seletor compacto de idioma (mesma lista da página inicial).
 const IDIOMAS = [
@@ -17,7 +17,7 @@ export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
   const { progressPercentage, activeStep, data, updateData } = useBriefing()
-  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
+  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
 
   const isBriefing = pathname === '/briefing'
   const isHomeOrConfirmation = pathname === '/' || pathname === '/confirmacao'
@@ -100,7 +100,7 @@ export default function Layout() {
             aria-valuenow={progressPercentage}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Progresso do briefing: ${progressPercentage}% (${activeStep.title})`}
+            aria-label={`${t('Progresso do briefing')}: ${progressPercentage}% (${t(activeStep.title)})`}
           >
             <div
               className="h-full bg-primary transition-all duration-400 ease-out progress-bar-sheen shadow-[0_0_12px_rgba(45,212,191,0.6)]"
