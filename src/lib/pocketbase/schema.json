@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T00:46:20.715Z",
+  "generatedAt": "2026-12-04T05:56:49.440Z",
   "collections": [
     {
       "name": "users",
@@ -357,6 +357,54 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "resumo_en",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "resumo_es",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "perfil_cliente_en",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "perfil_cliente_es",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "prazo_entrega_en",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "prazo_entrega_es",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "funcionalidades_en",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "funcionalidades_es",
+          "type": "json",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_pacotes_mercado_slug ON pacotes (mercado, slug)"]

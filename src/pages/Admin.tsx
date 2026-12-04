@@ -40,8 +40,19 @@ interface LinhaPacote {
   prazo_entrega: string
   funcionalidades: string[]
   perfil_cliente: string
+  resumo_en: string
+  resumo_es: string
+  prazo_entrega_en: string
+  prazo_entrega_es: string
+  funcionalidades_en: string[]
+  funcionalidades_es: string[]
+  perfil_cliente_en: string
+  perfil_cliente_es: string
   ativo: boolean
 }
+
+// Abas de idioma do formulário do pacote (pt = campos base).
+type IdiomaPacote = 'pt' | 'en' | 'es'
 
 // Painel administrativo protegido: briefings enviados + edição da coleção `pacotes`.
 // Alterar um pacote nunca altera briefings já enviados (são registros independentes).
@@ -64,6 +75,27 @@ export default function Admin() {
   const [pacotes, setPacotes] = useState<LinhaPacote[]>([])
   const [carregandoPacotes, setCarregandoPacotes] = useState(false)
   const [salvandoId, setSalvandoId] = useState('')
+  const [idiomaPacote, setIdiomaPacote] = useState<IdiomaPacote>('pt')
+
+  // Campos de texto do formulário conforme o idioma ativo da aba
+  // (pt edita os campos base; en/es editam os campos _en/_es).
+  const campoIdioma = (p: LinhaPacote, base: string) =>
+    idiomaPacote === 'pt' ? base : `${base}_${idiomaPacote}`
+  const getCampoIdioma = (p: LinhaPacote, base: string): string =>
+    String((p as unknown as Record<string, unknown>)[campoIdioma(p, base)] ?? '')
+  const setCampoIdioma = (id: string, base: string, valor: string) => {
+    updateLocal(id, {
+      [campoIdioma(pacotes.find((x) => x.id === id) ? base : base, base)]: valor,
+    } as Partial<LinhaPacote>)
+  }
+  const getFuncIdioma = (p: LinhaPacote): string[] => {
+    const k = idiomaPacote === 'pt' ? 'funcionalidades' : `funcionalidades_${idiomaPacote}`
+    return ((p as unknown as Record<string, unknown>)[k] as string[]) ?? []
+  }
+  const setFuncIdioma = (id: string, linhas: string[]) => {
+    const k = idiomaPacote === 'pt' ? 'funcionalidades' : `funcionalidades_${idiomaPacote}`
+    updateLocal(id, { [k]: linhas } as Partial<LinhaPacote>)
+  }
 
   useEffect(() => {
     document.title = 'Painel Admin | Orvy Lab'
@@ -145,6 +177,18 @@ export default function Admin() {
           prazo_entrega: String(r.prazo_entrega ?? ''),
           funcionalidades: Array.isArray(r.funcionalidades) ? r.funcionalidades.map(String) : [],
           perfil_cliente: String(r.perfil_cliente ?? ''),
+          resumo_en: String(r.resumo_en ?? ''),
+          resumo_es: String(r.resumo_es ?? ''),
+          prazo_entrega_en: String(r.prazo_entrega_en ?? ''),
+          prazo_entrega_es: String(r.prazo_entrega_es ?? ''),
+          funcionalidades_en: Array.isArray(r.funcionalidades_en)
+            ? r.funcionalidades_en.map(String)
+            : [],
+          funcionalidades_es: Array.isArray(r.funcionalidades_es)
+            ? r.funcionalidades_es.map(String)
+            : [],
+          perfil_cliente_en: String(r.perfil_cliente_en ?? ''),
+          perfil_cliente_es: String(r.perfil_cliente_es ?? ''),
           ativo: Boolean(r.ativo),
         })),
       )
@@ -170,6 +214,14 @@ export default function Admin() {
         prazo_entrega: p.prazo_entrega,
         funcionalidades: p.funcionalidades,
         perfil_cliente: p.perfil_cliente,
+        resumo_en: p.resumo_en,
+        resumo_es: p.resumo_es,
+        prazo_entrega_en: p.prazo_entrega_en,
+        prazo_entrega_es: p.prazo_entrega_es,
+        funcionalidades_en: p.funcionalidades_en,
+        funcionalidades_es: p.funcionalidades_es,
+        perfil_cliente_en: p.perfil_cliente_en,
+        perfil_cliente_es: p.perfil_cliente_es,
         ativo: p.ativo,
       })
       toast({ title: `Pacote "${p.nome}" salvo.` })
@@ -479,11 +531,59 @@ export default function Admin() {
                     </div>
                   </div>
 
+                  {/* Abas de idioma do pacote: editar um idioma não afeta os outros */}
+                  <div className="flex gap-2" role="tablist" aria-label="Idioma do pacote">
+                    {(
+                      [
+                        ['pt', 'Português'],
+                        ['en', 'Inglês (EN)'],
+                        ['es', 'Espanhol (ES)'],
+                      ] as const
+                    ).map(([key, lbl]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={idiomaPacote === key}
+                        onClick={() => setIdiomaPacote(key)}
+                        className={`px-3 h-8 rounded-lg border text-xs font-bold transition-all ${
+                          idiomaPacote === key
+                            ? 'border-primary bg-primary/15 text-primary'
+                            : 'border-[#2A3047] bg-[#151926] text-muted-foreground hover:text-[#F2F4FA]'
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-muted-foreground">
+                      {idiomaPacote === 'pt' ? 'Prazo' : 'Prazo (idioma ativo)'}
+                    </Label>
+                    <Input
+                      value={getCampoIdioma(p, 'prazo_entrega')}
+                      onChange={(e) => setCampoIdioma(p.id, 'prazo_entrega', e.target.value)}
+                      className="bg-[#0E1118] border-[#2A3047] text-[#F2F4FA] h-9"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-muted-foreground">
+                      {idiomaPacote === 'pt'
+                        ? 'Perfil recomendado'
+                        : 'Perfil recomendado (idioma ativo)'}
+                    </Label>
+                    <Input
+                      value={getCampoIdioma(p, 'perfil_cliente')}
+                      onChange={(e) => setCampoIdioma(p.id, 'perfil_cliente', e.target.value)}
+                      className="bg-[#0E1118] border-[#2A3047] text-[#F2F4FA] h-9"
+                    />
+                  </div>
                   <div className="space-y-1">
                     <Label className="text-xs font-semibold text-muted-foreground">Resumo</Label>
                     <Textarea
-                      value={p.resumo}
-                      onChange={(e) => updateLocal(p.id, { resumo: e.target.value })}
+                      value={getCampoIdioma(p, 'resumo')}
+                      onChange={(e) => setCampoIdioma(p.id, 'resumo', e.target.value)}
                       rows={2}
                       className="bg-[#0E1118] border-[#2A3047] text-[#F2F4FA]"
                     />
@@ -494,11 +594,12 @@ export default function Admin() {
                       Funcionalidades (uma por linha)
                     </Label>
                     <Textarea
-                      value={p.funcionalidades.join('\n')}
+                      value={getFuncIdioma(p).join('\n')}
                       onChange={(e) =>
-                        updateLocal(p.id, {
-                          funcionalidades: e.target.value.split('\n').filter((l) => l.trim()),
-                        })
+                        setFuncIdioma(
+                          p.id,
+                          e.target.value.split('\n').filter((l) => l.trim()),
+                        )
                       }
                       rows={4}
                       className="bg-[#0E1118] border-[#2A3047] text-[#F2F4FA]"

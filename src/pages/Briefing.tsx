@@ -387,16 +387,16 @@ export default function Briefing() {
       <div className="container max-w-[1100px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
         {/* Coluna Esquerda Desktop (Checklist visual e apoio sofisticado) */}
         <aside
-          aria-label="Etapas do briefing"
+          aria-label={t('Etapas do briefing')}
           className="hidden lg:flex lg:col-span-4 flex-col gap-6 sticky top-24 p-6 rounded-2xl border border-[#2A3047] bg-[#151926]/80 backdrop-blur-md"
         >
           <div>
             <Logo size="md" />
             <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mt-3">
-              Briefing de Criação
+              {t('Briefing de Criação')}
             </p>
             <h2 className="text-xl font-bold text-[#F2F4FA] mt-1">
-              Etapa {currentStepIndex + 1} de {activeSteps.length}
+              {t('Etapa')} {currentStepIndex + 1} {t('de')} {activeSteps.length}
             </h2>
           </div>
 
@@ -426,7 +426,7 @@ export default function Briefing() {
                   >
                     {isPast ? <Check className="size-3 stroke-[3]" /> : idx + 1}
                   </div>
-                  <span className="truncate">{step.title}</span>
+                  <span className="truncate">{t(step.title)}</span>
                 </div>
               )
             })}
@@ -444,14 +444,15 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Etapa 1 de {activeSteps.length}
+                    {t('Etapa 1 de')} {activeSteps.length}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Qual o tipo de site que você precisa?
+                    {t('Qual o tipo de site que você precisa?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Escolha a opção que melhor descreve o seu projeto. As etapas seguintes vão se
-                    adaptar a essa escolha.
+                    {t(
+                      'Escolha a opção que melhor descreve o seu projeto. As etapas seguintes vão se adaptar a essa escolha.',
+                    )}
                   </p>
                 </div>
 
@@ -480,10 +481,10 @@ export default function Briefing() {
                           </span>
                           <span className="min-w-0">
                             <span className="block font-bold text-xs sm:text-sm text-[#F2F4FA] leading-tight">
-                              {item.label}
+                              {t(item.label)}
                             </span>
                             <span className="hidden sm:block text-xs text-muted-foreground leading-snug line-clamp-2">
-                              {item.desc}
+                              {t(item.desc)}
                             </span>
                           </span>
                         </span>
@@ -500,13 +501,14 @@ export default function Briefing() {
                 {data.tipo === 'Outro' && (
                   <div className="p-4 rounded-2xl border border-primary/40 bg-[#1C2133] space-y-2 animate-fade-rise">
                     <Label htmlFor={outroTipoId} className="text-sm font-semibold text-[#F2F4FA]">
-                      Descreva brevemente o que você precisa <span className="text-primary">*</span>
+                      {t('Descreva brevemente o que você precisa')}{' '}
+                      <span className="text-primary">*</span>
                     </Label>
                     <Input
                       id={outroTipoId}
                       value={data.outroTipo}
                       onChange={(e) => updateData({ outroTipo: e.target.value })}
-                      placeholder="Ex: Plataforma para reserva de salas e agendamentos..."
+                      placeholder={t('Ex: Plataforma para reserva de salas e agendamentos...')}
                       className="bg-[#151926] border-[#2A3047] text-[#F2F4FA] focus-visible:ring-primary h-10"
                     />
                   </div>
@@ -519,21 +521,22 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Detalhes da Loja
+                    {t('Detalhes da Loja')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
-                    Sobre a sua Loja Virtual
+                    {t('Sobre a sua Loja Virtual')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Essas informações nos ajudam a dimensionar a melhor plataforma de e-commerce
-                    para você.
+                    {t(
+                      'Essas informações nos ajudam a dimensionar a melhor plataforma de e-commerce para você.',
+                    )}
                   </p>
                 </div>
 
                 {/* Quantidade de produtos */}
                 <div className="space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    1. Quantidade estimada de produtos
+                    {t('1. Quantidade estimada de produtos')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {['Até 20', '20 a 100', '100 a 500', 'Mais de 500'].map((qty) => {
@@ -549,7 +552,7 @@ export default function Briefing() {
                               : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                           }`}
                         >
-                          {qty}
+                          {t(qty)}
                         </button>
                       )
                     })}
@@ -559,9 +562,9 @@ export default function Briefing() {
                 {/* Meios de pagamento */}
                 <div className="space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    2. Meios de pagamento desejados{' '}
+                    {t('2. Meios de pagamento desejados')}{' '}
                     <span className="text-xs font-normal text-muted-foreground lowercase">
-                      (multi-seleção)
+                      {t('(multi-seleção)')}
                     </span>
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -594,7 +597,7 @@ export default function Briefing() {
                           }`}
                         >
                           {isSelected && <Check className="size-3.5 stroke-[3]" />}
-                          <span>{meio}</span>
+                          <span>{t(meio)}</span>
                         </button>
                       )
                     })}
@@ -608,22 +611,22 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Detalhes do Cardápio
+                    {t('Detalhes do Cardápio')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
-                    Sobre o seu Cardápio Digital
+                    {t('Sobre o seu Cardápio Digital')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Configure os tipos de pratos e a forma como você atende seus clientes.
+                    {t('Configure os tipos de pratos e a forma como você atende seus clientes.')}
                   </p>
                 </div>
 
                 {/* Categorias do cardápio */}
                 <div className="space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    1. Categorias do cardápio{' '}
+                    {t('1. Categorias do cardápio')}{' '}
                     <span className="text-xs font-normal text-muted-foreground lowercase">
-                      (multi-seleção)
+                      {t('(multi-seleção)')}
                     </span>
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -661,7 +664,7 @@ export default function Briefing() {
                           }`}
                         >
                           {isSelected && <Check className="size-3.5 stroke-[3]" />}
-                          <span>{cat}</span>
+                          <span>{t(cat)}</span>
                         </button>
                       )
                     })}
@@ -671,7 +674,7 @@ export default function Briefing() {
                 {/* Delivery */}
                 <div className="space-y-2 pt-2 border-t border-[#2A3047]/60">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    2. Você quer receber pedidos para entrega?
+                    {t('2. Você quer receber pedidos para entrega?')}
                   </p>
                   <div className="grid grid-cols-2 gap-2 max-w-[320px]">
                     {['Sim', 'Não'].map((opt) => {
@@ -687,7 +690,7 @@ export default function Briefing() {
                               : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                           }`}
                         >
-                          {opt}
+                          {t(opt)}
                         </button>
                       )
                     })}
@@ -696,7 +699,7 @@ export default function Briefing() {
                   {data.delivery === 'Sim' && (
                     <div className="space-y-2 pt-2 animate-fade-rise">
                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                        Como o cliente pede? (multi-seleção)
+                        {t('Como o cliente pede? (multi-seleção)')}
                       </p>
                       <div className="grid grid-cols-3 gap-1.5">
                         {['Pelo WhatsApp', 'Pelo site', 'Por telefone'].map((canal) => {
@@ -721,7 +724,7 @@ export default function Briefing() {
                               }`}
                             >
                               {isSelected && <Check className="size-3.5 stroke-[3]" />}
-                              <span>{canal}</span>
+                              <span>{t(canal)}</span>
                             </button>
                           )
                         })}
@@ -737,13 +740,13 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Identidade
+                    {t('Identidade')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
-                    Qual o seu ramo e o nome do seu negócio?
+                    {t('Qual o seu ramo e o nome do seu negócio?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Conte-nos sobre a sua marca para alinharmos o design ao seu setor.
+                    {t('Conte-nos sobre a sua marca para alinharmos o design ao seu setor.')}
                   </p>
                 </div>
 
@@ -753,13 +756,13 @@ export default function Briefing() {
                     htmlFor={negocioId}
                     className="text-sm font-bold text-[#F2F4FA] uppercase tracking-wide"
                   >
-                    Nome do negócio <span className="text-primary">*</span>
+                    {t('Nome do negócio')} <span className="text-primary">*</span>
                   </Label>
                   <Input
                     id={negocioId}
                     value={data.negocio}
                     onChange={(e) => updateData({ negocio: e.target.value })}
-                    placeholder="Ex: Orvy Doces, Doceria Bonbon..."
+                    placeholder={t('Ex: Orvy Doces, Doceria Bonbon...')}
                     className="bg-[#151926] border-[#2A3047] text-[#F2F4FA] focus-visible:ring-primary h-11 text-base"
                     autoFocus
                   />
@@ -768,7 +771,7 @@ export default function Briefing() {
                 {/* Ramo */}
                 <div className="space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    Ramo de atuação <span className="text-primary">*</span>
+                    {t('Ramo de atuação')} <span className="text-primary">*</span>
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {RAMOS_NEGOCIO.map((ramo) => {
@@ -784,7 +787,7 @@ export default function Briefing() {
                               : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                           }`}
                         >
-                          {ramo}
+                          {t(ramo)}
                         </button>
                       )
                     })}
@@ -798,13 +801,13 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Objetivo
+                    {t('Objetivo')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Qual o objetivo principal do site?
+                    {t('Qual o objetivo principal do site?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Todo site bem sucedido é construído em torno de uma meta clara.
+                    {t('Todo site bem sucedido é construído em torno de uma meta clara.')}
                   </p>
                 </div>
 
@@ -822,7 +825,7 @@ export default function Briefing() {
                             : 'border-[#2A3047] bg-[#151926] hover:border-primary/50 hover:bg-[#1C2133]/80'
                         }`}
                       >
-                        <span className="font-bold text-sm text-[#F2F4FA] pr-2">{obj}</span>
+                        <span className="font-bold text-sm text-[#F2F4FA] pr-2">{t(obj)}</span>
                         {isSelected && (
                           <span className="size-6 rounded-full bg-primary text-[#06251F] flex items-center justify-center shrink-0 animate-chip-pop">
                             <Check className="size-4 stroke-[3]" />
@@ -840,13 +843,15 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Estrutura
+                    {t('Estrutura')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Quais seções você gostaria no site?
+                    {t('Quais seções você gostaria no site?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Selecione todas as seções que você considera importantes para a sua página.
+                    {t(
+                      'Selecione todas as seções que você considera importantes para a sua página.',
+                    )}
                   </p>
                 </div>
 
@@ -871,7 +876,7 @@ export default function Briefing() {
                         }`}
                       >
                         {isSelected && <Check className="size-4 stroke-[3]" />}
-                        <span>{secao}</span>
+                        <span>{t(secao)}</span>
                       </button>
                     )
                   })}
@@ -884,20 +889,20 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Design
+                    {t('Design')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight mt-1">
-                    Estilo visual e paleta de cores
+                    {t('Estilo visual e paleta de cores')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Escolha a atmosfera que mais combina com a sua marca.
+                    {t('Escolha a atmosfera que mais combina com a sua marca.')}
                   </p>
                 </div>
 
                 {/* Estilo */}
                 <div className="space-y-2">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    1. Estilo do layout
+                    {t('1. Estilo do layout')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {ESTILOS_VISUAIS.map((item) => {
@@ -915,7 +920,7 @@ export default function Briefing() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-xs sm:text-sm text-[#F2F4FA] leading-tight">
-                              {item.title}
+                              {t(item.title)}
                             </span>
                             {isSelected && (
                               <span className="size-5 rounded-full bg-primary text-[#06251F] flex items-center justify-center shrink-0">
@@ -924,7 +929,7 @@ export default function Briefing() {
                             )}
                           </div>
                           <p className="hidden sm:block text-xs text-muted-foreground">
-                            {item.desc}
+                            {t(item.desc)}
                           </p>
                           <div
                             className={`h-1 sm:h-1.5 w-full rounded-full border ${item.preview}`}
@@ -938,7 +943,7 @@ export default function Briefing() {
                 {/* Paleta */}
                 <div className="space-y-2 pt-2 border-t border-[#2A3047]/60">
                   <p className="text-xs sm:text-sm font-bold text-[#F2F4FA] uppercase tracking-wide">
-                    2. Paleta de cores sugerida
+                    {t('2. Paleta de cores sugerida')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {PALETAS_CORES.map((paleta) => {
@@ -955,7 +960,7 @@ export default function Briefing() {
                           }`}
                         >
                           <span className="font-bold text-xs text-[#F2F4FA] leading-tight">
-                            {paleta.name}
+                            {t(paleta.name)}
                           </span>
                           <span className="flex items-center gap-1 shrink-0">
                             {paleta.colors.map((c, idx) => (
@@ -979,14 +984,15 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Material
+                    {t('Material')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    O que você já possui para o site?
+                    {t('O que você já possui para o site?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Não se preocupe se ainda não tiver tudo pronto. Nós também podemos ajudar com
-                    logos e textos!
+                    {t(
+                      'Não se preocupe se ainda não tiver tudo pronto. Nós também podemos ajudar com logos e textos!',
+                    )}
                   </p>
                 </div>
 
@@ -1004,7 +1010,7 @@ export default function Briefing() {
                             : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                         }`}
                       >
-                        <span>{item}</span>
+                        <span>{t(item)}</span>
                         {isSelected && <Check className="size-4 stroke-[3]" />}
                       </button>
                     )
@@ -1018,14 +1024,15 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Recursos
+                    {t('Recursos')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Funcionalidades extras desejadas
+                    {t('Funcionalidades extras desejadas')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Selecione as integrações que gostaria de incluir. Você pode continuar mesmo sem
-                    marcar nenhuma.
+                    {t(
+                      'Selecione as integrações que gostaria de incluir. Você pode continuar mesmo sem marcar nenhuma.',
+                    )}
                   </p>
                 </div>
 
@@ -1049,7 +1056,7 @@ export default function Briefing() {
                             : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                         }`}
                       >
-                        <span>{extra}</span>
+                        <span>{t(extra)}</span>
                         {isSelected && <Check className="size-4 stroke-[3]" />}
                       </button>
                     )
@@ -1063,13 +1070,13 @@ export default function Briefing() {
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Cronograma
+                    {t('Cronograma')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Qual o prazo desejado para lançamento?
+                    {t('Qual o prazo desejado para lançamento?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Informe a urgência do seu projeto para organizarmos nosso calendário.
+                    {t('Informe a urgência do seu projeto para organizarmos nosso calendário.')}
                   </p>
                 </div>
 
@@ -1087,7 +1094,7 @@ export default function Briefing() {
                             : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
                         }`}
                       >
-                        <span>{prazo}</span>
+                        <span>{t(prazo)}</span>
                         {isSelected && <Check className="size-4 stroke-[3]" />}
                       </button>
                     )
@@ -1106,13 +1113,15 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Contato
+                    {t('Contato')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Quem vai receber a proposta?
+                    {t('Quem vai receber a proposta?')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Seus dados serão usados exclusivamente para enviarmos o orçamento sob medida.
+                    {t(
+                      'Seus dados serão usados exclusivamente para enviarmos o orçamento sob medida.',
+                    )}
                   </p>
                 </div>
 
@@ -1120,14 +1129,14 @@ export default function Briefing() {
                   {/* Nome */}
                   <div className="space-y-1">
                     <Label htmlFor={nomeClienteId} className="text-sm font-semibold text-[#F2F4FA]">
-                      Seu nome completo <span className="text-primary">*</span>
+                      {t('Seu nome completo')} <span className="text-primary">*</span>
                     </Label>
                     <Input
                       id={nomeClienteId}
                       value={data.nome}
                       onChange={(e) => updateData({ nome: e.target.value })}
                       onBlur={() => handleContactBlur('nome')}
-                      placeholder="Ex: Ana Silva"
+                      placeholder={t('Ex: Ana Silva')}
                       autoComplete="name"
                       aria-invalid={!!(contactTouched.nome && contactErrors.nome)}
                       className="bg-[#151926] border-[#2A3047] text-[#F2F4FA] focus-visible:ring-primary h-10 text-base"
@@ -1145,7 +1154,7 @@ export default function Briefing() {
                       htmlFor={whatsappClienteId}
                       className="text-sm font-semibold text-[#F2F4FA]"
                     >
-                      Seu WhatsApp <span className="text-primary">*</span>
+                      {t('Seu WhatsApp')} <span className="text-primary">*</span>
                     </Label>
                     <Input
                       id={whatsappClienteId}
@@ -1232,14 +1241,15 @@ export default function Briefing() {
               <div className="space-y-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Revisão
+                    {t('Revisão')}
                   </span>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#F2F4FA] tracking-tight leading-tight mt-1">
-                    Confira o resumo do seu briefing
+                    {t('Confira o resumo do seu briefing')}
                   </h1>
                   <p className="text-xs sm:text-base text-muted-foreground mt-1.5">
-                    Revise as informações antes de enviar. Você pode editar qualquer bloco com um
-                    clique.
+                    {t(
+                      'Revise as informações antes de enviar. Você pode editar qualquer bloco com um clique.',
+                    )}
                   </p>
                 </div>
 
@@ -1248,9 +1258,9 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Tipo de site
+                        {t('Tipo de site')}
                       </p>
-                      <p className="text-base font-bold text-[#F2F4FA] mt-1">{data.tipo}</p>
+                      <p className="text-base font-bold text-[#F2F4FA] mt-1">{t(data.tipo)}</p>
                       {data.tipo === 'Outro' && data.outroTipo && (
                         <p className="text-xs text-muted-foreground mt-1">{data.outroTipo}</p>
                       )}
@@ -1260,11 +1270,11 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('tipo', true)}
-                      aria-label="Editar tipo de site"
+                      aria-label={t('Editar tipo de site')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1273,18 +1283,18 @@ export default function Briefing() {
                     <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          Produtos e Pagamentos
+                          {t('Produtos e Pagamentos')}
                         </p>
                         <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                          Produtos:{' '}
+                          {t('Produtos')}:{' '}
                           <span className="font-normal text-muted-foreground">
-                            {data.produtosFaixa || 'Não informado'}
+                            {t(data.produtosFaixa || 'Não informado')}
                           </span>
                         </p>
                         <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                          Pagamentos:{' '}
+                          {t('Pagamentos')}:{' '}
                           <span className="font-normal text-muted-foreground">
-                            {data.meiosPagamento?.join(', ') || 'Nenhum'}
+                            {data.meiosPagamento?.map((m) => t(m)).join(', ') || t('Nenhum')}
                           </span>
                         </p>
                       </div>
@@ -1293,11 +1303,11 @@ export default function Briefing() {
                         variant="ghost"
                         size="sm"
                         onClick={() => goToStepKey('condicional_loja', true)}
-                        aria-label="Editar produtos e pagamentos da loja"
+                        aria-label={t('Editar produtos e pagamentos da loja')}
                         className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                       >
                         <Pencil className="size-3.5 mr-1" />
-                        Editar
+                        {t('Editar')}
                       </Button>
                     </div>
                   )}
@@ -1307,19 +1317,21 @@ export default function Briefing() {
                     <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          Cardápio e Delivery
+                          {t('Cardápio e Delivery')}
                         </p>
                         <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                          Categorias:{' '}
+                          {t('Categorias')}:{' '}
                           <span className="font-normal text-muted-foreground">
-                            {data.categoriasCardapio?.join(', ') || 'Nenhuma'}
+                            {data.categoriasCardapio?.map((c) => t(c)).join(', ') || t('Nenhuma')}
                           </span>
                         </p>
                         <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                          Delivery:{' '}
+                          {t('Delivery')}:{' '}
                           <span className="font-normal text-muted-foreground">
-                            {data.delivery}{' '}
-                            {data.entrega?.length ? `(${data.entrega.join(', ')})` : ''}
+                            {t(data.delivery)}{' '}
+                            {data.entrega?.length
+                              ? `(${data.entrega.map((e) => t(e)).join(', ')})`
+                              : ''}
                           </span>
                         </p>
                       </div>
@@ -1328,11 +1340,11 @@ export default function Briefing() {
                         variant="ghost"
                         size="sm"
                         onClick={() => goToStepKey('condicional_cardapio', true)}
-                        aria-label="Editar cardápio e delivery"
+                        aria-label={t('Editar cardápio e delivery')}
                         className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                       >
                         <Pencil className="size-3.5 mr-1" />
-                        Editar
+                        {t('Editar')}
                       </Button>
                     </div>
                   )}
@@ -1341,21 +1353,21 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Negócio e Ramo
+                        {t('Negócio e Ramo')}
                       </p>
                       <p className="text-base font-bold text-[#F2F4FA] mt-1">{data.negocio}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{data.ramo}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{t(data.ramo)}</p>
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('ramo_negocio', true)}
-                      aria-label="Editar negócio e ramo"
+                      aria-label={t('Editar negócio e ramo')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1363,20 +1375,22 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Objetivo Principal
+                        {t('Objetivo Principal')}
                       </p>
-                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">{data.objetivo}</p>
+                      <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
+                        {t(data.objetivo)}
+                      </p>
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('objetivo', true)}
-                      aria-label="Editar objetivo principal"
+                      aria-label={t('Editar objetivo principal')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1384,10 +1398,10 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Seções desejadas
+                        {t('Seções desejadas')}
                       </p>
                       <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                        {data.secoes?.join(', ') || 'Não informado'}
+                        {data.secoes?.map((s) => t(s)).join(', ') || t('Não informado')}
                       </p>
                     </div>
                     <Button
@@ -1395,11 +1409,11 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('secoes', true)}
-                      aria-label="Editar seções desejadas"
+                      aria-label={t('Editar seções desejadas')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1407,11 +1421,11 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Estilo e Cores
+                        {t('Estilo e Cores')}
                       </p>
                       <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
-                        {data.estilo} ·{' '}
-                        <span className="text-primary font-normal">{data.paleta}</span>
+                        {t(data.estilo)} ·{' '}
+                        <span className="text-primary font-normal">{t(data.paleta)}</span>
                       </p>
                     </div>
                     <Button
@@ -1419,11 +1433,11 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('estilo_paleta', true)}
-                      aria-label="Editar estilo e cores"
+                      aria-label={t('Editar estilo e cores')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1431,15 +1445,17 @@ export default function Briefing() {
                   <div className="p-4 rounded-2xl border border-[#2A3047] bg-[#151926] flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Conteúdo & Extras
+                        {t('Conteúdo & Extras')}
                       </p>
                       <p className="text-xs text-[#F2F4FA] mt-1">
-                        <strong className="text-muted-foreground">Já possui:</strong>{' '}
-                        {data.conteudo?.join(', ') || 'Nenhum'}
+                        <strong className="text-muted-foreground">{t('Já possui:')}</strong>{' '}
+                        {data.conteudo?.map((c) => t(c)).join(', ') || t('Nenhum')}
                       </p>
                       <p className="text-xs text-[#F2F4FA] mt-1">
-                        <strong className="text-muted-foreground">Extras:</strong>{' '}
-                        {data.extras?.length ? data.extras.join(', ') : 'Nenhuma'}
+                        <strong className="text-muted-foreground">{t('Extras:')}</strong>{' '}
+                        {data.extras?.length
+                          ? data.extras.map((e) => t(e)).join(', ')
+                          : t('Nenhuma')}
                       </p>
                     </div>
                     <Button
@@ -1447,11 +1463,11 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('conteudo', true)}
-                      aria-label="Editar conteúdo que já possui"
+                      aria-label={t('Editar conteúdo que já possui')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
 
@@ -1463,7 +1479,7 @@ export default function Briefing() {
                       </p>
                       <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
                         <span className="font-normal text-muted-foreground">
-                          {data.prazo || t('Não informado')}
+                          {t(data.prazo || 'Não informado')}
                         </span>
                       </p>
                     </div>
@@ -1488,9 +1504,9 @@ export default function Briefing() {
                       </p>
                       <p className="text-sm font-semibold text-[#F2F4FA] mt-1">
                         {data.mercado === 'eu'
-                          ? 'Europa (€)'
+                          ? t('Europa (€)')
                           : data.mercado === 'br'
-                            ? 'Brasil (R$)'
+                            ? t('Brasil (R$)')
                             : t('Não informado')}
                       </p>
                     </div>
@@ -1608,11 +1624,11 @@ export default function Briefing() {
                       variant="ghost"
                       size="sm"
                       onClick={() => goToStepKey('contato', true)}
-                      aria-label="Editar dados de contato"
+                      aria-label={t('Editar dados de contato')}
                       className="text-primary hover:bg-[#1C2133] hover:text-primary rounded-lg text-xs"
                     >
                       <Pencil className="size-3.5 mr-1" />
-                      Editar
+                      {t('Editar')}
                     </Button>
                   </div>
                 </div>
@@ -1628,17 +1644,19 @@ export default function Briefing() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="size-6 animate-spin" />
-                        <span>Enviando...</span>
+                        <span>{t('Enviando...')}</span>
                       </>
                     ) : (
                       <>
                         <Send className="size-6" />
-                        <span>Enviar pelo WhatsApp</span>
+                        <span>{t('Enviar pelo WhatsApp')}</span>
                       </>
                     )}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground mt-2.5">
-                    O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199
+                    {t(
+                      'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199',
+                    )}
                   </p>
                 </div>
               </div>
@@ -1660,7 +1678,7 @@ export default function Briefing() {
                 }`}
               >
                 <ArrowLeft className="size-4 mr-2" />
-                Voltar
+                {t('Voltar')}
               </Button>
 
               <Button
@@ -1669,7 +1687,7 @@ export default function Briefing() {
                 disabled={!isStepValid()}
                 className="h-10 sm:h-11 px-5 sm:px-6 rounded-2xl bg-primary text-[#06251F] hover:bg-[#14B8A6] font-bold text-base shadow-glow disabled:opacity-40 disabled:cursor-not-allowed transition-all w-full sm:w-auto ml-auto"
               >
-                <span>{returnToSummary ? 'Voltar ao Resumo' : 'Continuar'}</span>
+                <span>{t(returnToSummary ? 'Voltar ao Resumo' : 'Continuar')}</span>
                 <ArrowRight className="size-4 ml-2" />
               </Button>
             </div>

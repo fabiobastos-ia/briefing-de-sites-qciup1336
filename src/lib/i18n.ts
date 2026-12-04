@@ -49,6 +49,8 @@ const EN: Record<string, string> = {
   'Valores em reais (R$) para negócios no Brasil.':
     'Amounts in reais (R$) for businesses in Brazil.',
   'Valores em euros (€) para negócios na Europa.': 'Amounts in euros (€) for businesses in Europe.',
+  'Europa (€)': 'Europe (€)',
+  'Brasil (R$)': 'Brazil (R$)',
   'Detectamos que você provavelmente está no mercado {mercado}. Confirme ou escolha o outro mercado.':
     'We detected you are probably in the {mercado} market. Confirm or choose the other market.',
   'Escolha o mercado para ver os valores da sua região.':
@@ -393,6 +395,8 @@ const ES: Record<string, string> = {
   'Valores em reais (R$) para negócios no Brasil.':
     'Valores en reales (R$) para negocios en Brasil.',
   'Valores em euros (€) para negócios na Europa.': 'Valores en euros (€) para negocios en Europa.',
+  'Europa (€)': 'Europa (€)',
+  'Brasil (R$)': 'Brasil (R$)',
   'Detectamos que você provavelmente está no mercado {mercado}. Confirme ou escolha o outro mercado.':
     'Detectamos que probablemente estás en el mercado de {mercado}. Confirma o elige el otro mercado.',
   'Escolha o mercado para ver os valores da sua região.':

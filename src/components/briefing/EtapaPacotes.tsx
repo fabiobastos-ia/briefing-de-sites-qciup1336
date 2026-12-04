@@ -6,7 +6,13 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { useBriefing } from '@/context/BriefingContext'
 import { makeT } from '@/lib/i18n'
-import { listarPacotes, recomendarPacote, type PacoteComercial } from '@/services/comercial'
+import {
+  campoPacote,
+  funcionalidadesPacote,
+  listarPacotes,
+  recomendarPacote,
+  type PacoteComercial,
+} from '@/services/comercial'
 
 interface Props {
   mercado: 'br' | 'eu'
@@ -150,7 +156,9 @@ export default function EtapaPacotes({ mercado }: Props) {
                       <p className="text-lg sm:text-xl font-extrabold text-primary mt-1">
                         {p.preco_exibicao}
                       </p>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-1">{p.resumo}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                        {campoPacote(p, data.idioma || 'pt-BR', 'resumo')}
+                      </p>
                     </div>
                     {isSelected && (
                       <span className="size-6 rounded-full bg-primary text-[#06251F] flex items-center justify-center shrink-0 animate-chip-pop">
@@ -159,13 +167,13 @@ export default function EtapaPacotes({ mercado }: Props) {
                     )}
                   </div>
 
-                  {p.funcionalidades.length > 0 && (
+                  {funcionalidadesPacote(p, data.idioma || 'pt-BR').length > 0 && (
                     <div className="mt-3 pt-3 border-t border-[#2A3047]/60">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                         {t('Principais funcionalidades')}
                       </p>
                       <ul className="space-y-1">
-                        {p.funcionalidades.map((f) => (
+                        {funcionalidadesPacote(p, data.idioma || 'pt-BR').map((f) => (
                           <li
                             key={f}
                             className="text-xs sm:text-sm text-[#F2F4FA]/90 flex items-start gap-2"
@@ -191,7 +199,7 @@ export default function EtapaPacotes({ mercado }: Props) {
                         <strong className="text-[#F2F4FA] font-semibold">
                           {t('Perfil de cliente recomendado')}:{' '}
                         </strong>
-                        {p.perfil_cliente}
+                        {campoPacote(p, data.idioma || 'pt-BR', 'perfil_cliente')}
                       </span>
                     </p>
                     <p className="text-muted-foreground flex items-start gap-1.5">
@@ -200,7 +208,7 @@ export default function EtapaPacotes({ mercado }: Props) {
                         <strong className="text-[#F2F4FA] font-semibold">
                           {t('Prazo estimado')}:{' '}
                         </strong>
-                        {p.prazo_entrega}
+                        {campoPacote(p, data.idioma || 'pt-BR', 'prazo_entrega')}
                         {isStart && (
                           <span className="block text-[11px] text-muted-foreground/80">
                             ({t('após confirmação, materiais e aprovação do briefing')})

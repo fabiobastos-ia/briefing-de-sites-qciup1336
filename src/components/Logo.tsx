@@ -24,12 +24,14 @@ export default function Logo({ className = '', size = 'md' }: LogoProps) {
       className={`inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-lg transition-opacity hover:opacity-90 ${className}`}
       aria-label="Orvy Lab - Início"
     >
+      {/* mix-blend-screen sobre o fundo escuro da página faz o fundo preto do PNG sumir
+          sem redesenhar nem distorcer o símbolo (o header e o painel usam fundo escuro). */}
       <img
         src={logoOrvyLab}
         alt="Logo da Orvy Lab"
         width={size === 'lg' ? 320 : 36}
         height={size === 'lg' ? 320 : 36}
-        className={sizeClasses}
+        className={`${sizeClasses} mix-blend-screen`}
       />
     </Link>
   )

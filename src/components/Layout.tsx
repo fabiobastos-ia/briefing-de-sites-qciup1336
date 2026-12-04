@@ -44,11 +44,12 @@ export default function Layout() {
         <div className="container h-full max-w-[1100px] flex items-center justify-between px-4 sm:px-6">
           <Logo size="sm" />
 
-          {/* Seletor compacto de idioma: troca sem perder respostas */}
+          {/* Seletor compacto de idioma: troca sem perder respostas.
+              Na home (/) fica oculto porque já há um grupo de bandeiras no topo da página. */}
           <div
             role="group"
             aria-label={t('Escolha o idioma da interface')}
-            className="flex items-center gap-1 mr-2"
+            className={`flex items-center gap-1 mr-2 ${pathname === '/' ? 'hidden' : 'flex'}`}
           >
             {IDIOMAS.map((opt) => {
               const isActive = data.idioma === opt.locale
