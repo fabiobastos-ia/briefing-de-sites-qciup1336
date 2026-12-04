@@ -1,9 +1,29 @@
-// Dicionário simples pt-BR / en. A chave é o próprio texto em português:
+// Dicionário simples pt-BR / en / es. A chave é o próprio texto em português:
 // se não houver tradução, o texto original é exibido.
-export type Locale = 'pt' | 'en'
+// O idioma é escolha explícita do visitante e é independente do mercado
+// (mercado define moeda e pacotes: br→R$, eu→€).
+export type Locale = 'pt-BR' | 'en' | 'es'
 
-export function localeFromMercado(mercado: string): Locale {
-  return mercado === 'eu' ? 'en' : 'pt'
+export const LOCALES: Locale[] = ['pt-BR', 'en', 'es']
+
+/** Detecta o idioma pelo navegador: pt→pt-BR, es→es, senão en. */
+export function detectarLocale(): Locale {
+  try {
+    const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
+    for (const raw of langs) {
+      const l = (raw || '').toLowerCase()
+      if (l.startsWith('pt')) return 'pt-BR'
+      if (l.startsWith('es')) return 'es'
+      if (l.startsWith('en')) return 'en'
+    }
+  } catch {
+    /* intentionally ignored */
+  }
+  return 'en'
+}
+
+export function isLocale(v: unknown): v is Locale {
+  return v === 'pt-BR' || v === 'en' || v === 'es'
 }
 
 const EN: Record<string, string> = {
@@ -19,8 +39,20 @@ const EN: Record<string, string> = {
   'Pular para o conteúdo': 'Skip to content',
   'Falar conosco no WhatsApp (abre em nova aba)': 'Talk to us on WhatsApp (opens in a new tab)',
   'Todos os direitos reservados': 'All rights reserved',
+  Idioma: 'Language',
+  'Escolha o idioma da interface': 'Choose the interface language',
+  'Detectamos o idioma do seu navegador. Você pode trocar quando quiser.':
+    'We detected your browser language. You can change it anytime.',
   // Mercado
   Mercado: 'Market',
+  'Em qual mercado o seu negócio está?': 'In which market is your business?',
+  'Valores em reais (R$) para negócios no Brasil.':
+    'Amounts in reais (R$) for businesses in Brazil.',
+  'Valores em euros (€) para negócios na Europa.': 'Amounts in euros (€) for businesses in Europe.',
+  'Detectamos que você provavelmente está no mercado {mercado}. Confirme ou escolha o outro mercado.':
+    'We detected you are probably in the {mercado} market. Confirm or choose the other market.',
+  'Escolha o mercado para ver os valores da sua região.':
+    'Choose the market to see the prices for your region.',
   // Tipo de site
   'Qual o tipo de site que você precisa?': 'What type of website do you need?',
   'Escolha a opção que melhor descreve o seu projeto. As etapas seguintes vão se adaptar a essa escolha.':
@@ -89,6 +121,7 @@ const EN: Record<string, string> = {
   'Conte-nos sobre a sua marca para alinharmos o design ao seu setor.':
     'Tell us about your brand so we can align the design with your sector.',
   'Nome do negócio': 'Business name',
+  'Ex: Orvy Doces, Doceria Bonbon...': 'E.g.: Orvy Sweets, Bonbon Bakery...',
   'Ramo de atuação': 'Industry',
   Alimentação: 'Food',
   'Beleza e estética': 'Beauty and aesthetics',
@@ -295,9 +328,401 @@ const EN: Record<string, string> = {
   Manutenção: 'Maintenance',
   'Sim, quero saber mais': 'Yes, tell me more',
   'Não por enquanto': 'Not for now',
+  // Títulos das etapas (sidebar)
+  'Tipo de site_titulo': 'Website type',
+  'Produtos e pagamentos': 'Products and payments',
+  'Cardápio e delivery': 'Menu and delivery',
+  'Ramo e nome do negócio': 'Industry and business name',
+  'Objetivo principal': 'Main goal',
+  'Estilo visual e cores': 'Visual style and colours',
+  'Conteúdo que já possui': 'Content you already have',
+  'Funcionalidades extras': 'Extra features',
+  'Prazo desejado': 'Desired deadline',
+  'Seus dados de contato': 'Your contact details',
+  'Resumo e envio': 'Summary and send',
+  // Rótulos curtos da sidebar
+  Tipo: 'Type',
+  Loja: 'Store',
+  Cardápio: 'Menu',
+  Negócio: 'Business',
+  Objetivo: 'Goal',
+  Seções: 'Sections',
+  Estilo: 'Style',
+  Conteúdo: 'Content',
+  Resumo: 'Summary',
+  // Página inicial
+  'Orvy Lab | Briefing Rápido para Criação de Sites': 'Orvy Lab | Quick Website Creation Briefing',
+  'Vamos criar o site do seu negócio': "Let's build your business website",
+  'Responda algumas perguntas rápidas e receba uma proposta sob medida.':
+    'Answer a few quick questions and receive a tailored proposal.',
+  'Leva menos de 3 minutos.': 'It takes less than 3 minutes.',
+  'Iniciar briefing': 'Start briefing',
+  Garantia: 'Guarantee',
+  'Sem compromisso': 'No commitment',
+  Agilidade: 'Speed',
+  'Resposta rápida': 'Fast response',
+  Exclusivo: 'Exclusive',
+  'Sob medida': 'Tailored',
+  // Etiquetas de idioma
+  Português: 'Português',
+  English: 'English',
+  Español: 'Español',
+}
+
+const ES: Record<string, string> = {
+  // Navegação e geral
+  Continuar: 'Continuar',
+  Voltar: 'Atrás',
+  'Voltar ao Resumo': 'Volver al resumen',
+  'Etapa 1 de': 'Paso 1 de',
+  Etapa: 'Paso',
+  de: 'de',
+  'Briefing de Criação': 'Brief de creación',
+  'Etapas do briefing': 'Etapas del brief',
+  'Pular para o conteúdo': 'Saltar al contenido',
+  'Falar conosco no WhatsApp (abre em nova aba)':
+    'Habla con nosotros por WhatsApp (abre en una pestaña nueva)',
+  'Todos os direitos reservados': 'Todos los derechos reservados',
+  Idioma: 'Idioma',
+  'Escolha o idioma da interface': 'Elige el idioma de la interfaz',
+  'Detectamos o idioma do seu navegador. Você pode trocar quando quiser.':
+    'Detectamos el idioma de tu navegador. Puedes cambiarlo cuando quieras.',
+  // Mercado
+  Mercado: 'Mercado',
+  'Em qual mercado o seu negócio está?': '¿En qué mercado está tu negocio?',
+  'Valores em reais (R$) para negócios no Brasil.':
+    'Valores en reales (R$) para negocios en Brasil.',
+  'Valores em euros (€) para negócios na Europa.': 'Valores en euros (€) para negocios en Europa.',
+  'Detectamos que você provavelmente está no mercado {mercado}. Confirme ou escolha o outro mercado.':
+    'Detectamos que probablemente estás en el mercado de {mercado}. Confirma o elige el otro mercado.',
+  'Escolha o mercado para ver os valores da sua região.':
+    'Elige el mercado para ver los valores de tu región.',
+  // Tipo de site
+  'Qual o tipo de site que você precisa?': '¿Qué tipo de sitio web necesitas?',
+  'Escolha a opção que melhor descreve o seu projeto. As etapas seguintes vão se adaptar a essa escolha.':
+    'Elige la opción que mejor describa tu proyecto. Los siguientes pasos se adaptarán a tu elección.',
+  'Descreva brevemente o que você precisa': 'Describe brevemente lo que necesitas',
+  'Ex: Plataforma para reserva de salas e agendamentos...':
+    'Ej.: Plataforma para reserva de salas y agendamientos...',
+  Institucional: 'Corporativo',
+  'Loja virtual': 'Tienda online',
+  'Landing page': 'Landing page',
+  Portfólio: 'Portafolio',
+  'Cardápio digital': 'Menú digital',
+  'Sistema/Painel': 'Sistema/Panel',
+  Outro: 'Otro',
+  'Apresentação profissional da sua empresa, serviços e história.':
+    'Presentación profesional de tu empresa, servicios e historia.',
+  'Venda produtos online com catálogo, carrinho e pagamentos.':
+    'Vende productos online con catálogo, carrito y pagos.',
+  'Página única focada em converter visitantes em leads ou vendas.':
+    'Página única enfocada en convertir visitantes en leads o ventas.',
+  'Destaque seus trabalhos, fotos e projetos de forma elegante.':
+    'Destaca tus trabajos, fotos y proyectos de forma elegante.',
+  'Cardápio online com categorias, preços e pedidos via WhatsApp.':
+    'Menú online con categorías, precios y pedidos por WhatsApp.',
+  'Painel administrativo, área de membros ou sistema sob medida.':
+    'Panel administrativo, área de miembros o sistema a medida.',
+  'Ideia personalizada ou necessidade diferente das opções acima.':
+    'Idea personalizada o necesidad diferente de las opciones anteriores.',
+  // Loja
+  'Detalhes da Loja': 'Detalles de la tienda',
+  'Sobre a sua Loja Virtual': 'Sobre tu tienda online',
+  'Essas informações nos ajudam a dimensionar a melhor plataforma de e-commerce para você.':
+    'Esta información nos ayuda a dimensionar la mejor plataforma de e-commerce para ti.',
+  '1. Quantidade estimada de produtos': '1. Cantidad estimada de productos',
+  '2. Meios de pagamento desejados': '2. Métodos de pago deseados',
+  '(multi-seleção)': '(selección múltiple)',
+  Pix: 'Pix',
+  'Cartão de crédito': 'Tarjeta de crédito',
+  Boleto: 'Boleto',
+  'Mercado Pago / PagSeguro': 'Mercado Pago / PagSeguro',
+  'Link de pagamento': 'Enlace de pago',
+  'Ainda não sei': 'Aún no lo sé',
+  // Cardápio
+  'Detalhes do Cardápio': 'Detalles del menú',
+  'Sobre o seu Cardápio Digital': 'Sobre tu menú digital',
+  'Configure os tipos de pratos e a forma como você atende seus clientes.':
+    'Configura los tipos de platos y la forma en que atiendes a tus clientes.',
+  '1. Categorias do cardápio': '1. Categorías del menú',
+  Entradas: 'Entrantes',
+  'Pratos principais': 'Platos principales',
+  'Hambúrgueres/Pizzas': 'Hamburguesas/Pizzas',
+  Bebidas: 'Bebidas',
+  Sobremesas: 'Postres',
+  'Combos e promoções': 'Combos y promociones',
+  Outros: 'Otros',
+  '2. Você quer receber pedidos para entrega?': '2. ¿Quieres recibir pedidos a domicilio?',
+  Sim: 'Sí',
+  Não: 'No',
+  'Como o cliente pede? (multi-seleção)': '¿Cómo pide el cliente? (selección múltiple)',
+  'Pelo WhatsApp': 'Por WhatsApp',
+  'Pelo site': 'Por el sitio web',
+  'Por telefone': 'Por teléfono',
+  // Identidade
+  Identidade: 'Identidad',
+  'Qual o seu ramo e o nome do seu negócio?': '¿Cuál es tu rubro y el nombre de tu negocio?',
+  'Conte-nos sobre a sua marca para alinharmos o design ao seu setor.':
+    'Cuéntanos sobre tu marca para alinear el diseño con tu sector.',
+  'Nome do negócio': 'Nombre del negocio',
+  'Ex: Orvy Doces, Doceria Bonbon...': 'Ej.: Orvy Dulces, Pastelería Bonbon...',
+  'Ramo de atuação': 'Rubro',
+  Alimentação: 'Alimentación',
+  'Beleza e estética': 'Belleza y estética',
+  Saúde: 'Salud',
+  Moda: 'Moda',
+  Serviços: 'Servicios',
+  Educação: 'Educación',
+  Tecnologia: 'Tecnología',
+  Construção: 'Construcción',
+  Automotivo: 'Automoción',
+  // Objetivo
+  'Qual o objetivo principal do site?': '¿Cuál es el objetivo principal del sitio?',
+  'Todo site bem sucedido é construído em torno de uma meta clara.':
+    'Todo sitio web exitoso se construye alrededor de una meta clara.',
+  'Vender mais': 'Vender más',
+  'Atrair novos clientes': 'Atraer nuevos clientes',
+  'Passar credibilidade': 'Transmitir credibilidad',
+  'Mostrar meus trabalhos': 'Mostrar mis trabajos',
+  'Receber orçamentos e contatos': 'Recibir presupuestos y contactos',
+  'Automatizar pedidos/agendamentos': 'Automatizar pedidos/reservas',
+  // Seções
+  Estrutura: 'Estructura',
+  'Quais seções você gostaria no site?': '¿Qué secciones te gustaría tener en el sitio?',
+  'Selecione todas as seções que você considera importantes para a sua página.':
+    'Selecciona todas las secciones que consideres importantes para tu página.',
+  Home: 'Inicio',
+  'Sobre nós': 'Sobre nosotros',
+  Equipe: 'Equipo',
+  Depoimentos: 'Testimonios',
+  Galeria: 'Galería',
+  Blog: 'Blog',
+  FAQ: 'FAQ',
+  Contato: 'Contacto',
+  'Vitrine/Catálogo': 'Vitrina/Catálogo',
+  'Página de produto': 'Página de producto',
+  Carrinho: 'Carrito',
+  Checkout: 'Checkout',
+  'Cupons e promoções': 'Cupones y promociones',
+  'Rastreio de pedido': 'Seguimiento de pedidos',
+  Hero: 'Hero',
+  Benefícios: 'Beneficios',
+  'Prova social': 'Prueba social',
+  'Oferta/Preços': 'Oferta/Precios',
+  'Formulário de contato': 'Formulario de contacto',
+  Início: 'Inicio',
+  Sobre: 'Acerca de',
+  Projetos: 'Proyectos',
+  'Destaques do dia': 'Destacados del día',
+  'Cardápio completo': 'Menú completo',
+  Avaliações: 'Reseñas',
+  'Contato/WhatsApp': 'Contacto/WhatsApp',
+  Login: 'Acceso',
+  Dashboard: 'Panel',
+  'Módulos personalizados': 'Módulos personalizados',
+  Relatórios: 'Informes',
+  Configurações: 'Configuración',
+  // Estilo
+  Design: 'Diseño',
+  'Estilo visual e paleta de cores': 'Estilo visual y paleta de colores',
+  'Escolha a atmosfera que mais combina com a sua marca.':
+    'Elige la atmósfera que mejor combine con tu marca.',
+  '1. Estilo do layout': '1. Estilo del diseño',
+  '2. Paleta de cores sugerida': '2. Paleta de colores sugerida',
+  'Moderno e minimalista': 'Moderno y minimalista',
+  'Elegante e sofisticado': 'Elegante y sofisticado',
+  'Divertido e colorido': 'Divertido y colorido',
+  'Corporativo e confiável': 'Corporativo y confiable',
+  'Ousado e impactante': 'Audaz e impactante',
+  'Clássico e aconchegante': 'Clásico y acogedor',
+  'Neon noturno': 'Neón nocturno',
+  Oceano: 'Océano',
+  Terracota: 'Terracota',
+  Floresta: 'Bosque',
+  'Minimal preto e branco': 'Minimalista blanco y negro',
+  'Dourado royal': 'Dorado real',
+  // Conteúdo
+  Material: 'Material',
+  'O que você já possui para o site?': '¿Qué ya tienes para el sitio?',
+  'Não se preocupe se ainda não tiver tudo pronto. Nós também podemos ajudar com logos e textos!':
+    'No te preocupes si aún no lo tienes todo listo. ¡También podemos ayudarte con logos y textos!',
+  Logo: 'Logo',
+  'Fotos dos produtos/serviços': 'Fotos de productos/servicios',
+  'Textos prontos': 'Textos listos',
+  'Domínio próprio': 'Dominio propio',
+  'Perfis nas redes sociais': 'Perfiles en redes sociales',
+  'Ainda não tenho nada': 'Todavía no tengo nada',
+  // Extras
+  Recursos: 'Funciones',
+  'Funcionalidades extras desejadas': 'Funcionalidades extra deseadas',
+  'Selecione as integrações que gostaria de incluir. Você pode continuar mesmo sem marcar nenhuma.':
+    'Selecciona las integraciones que te gustaría incluir. Puedes continuar sin marcar ninguna.',
+  'Pagamentos online': 'Pagos online',
+  'Área administrativa': 'Área administrativa',
+  // Prazo
+  Cronograma: 'Cronograma',
+  'Qual o prazo desejado para lançamento?': '¿Cuál es el plazo deseado de lanzamiento?',
+  'Informe a urgência do seu projeto para organizarmos nosso calendário.':
+    'Indícanos la urgencia de tu proyecto para organizar nuestro calendario.',
+  'Urgente (até 2 semanas)': 'Urgente (hasta 2 semanas)',
+  'Em 1 mês': 'En 1 mes',
+  'Em 2 a 3 meses': 'En 2 a 3 meses',
+  'Sem pressa': 'Sin prisa',
+  // Pacotes
+  Pacotes: 'Paquetes',
+  'Escolha o pacote do seu projeto': 'Elige el paquete de tu proyecto',
+  'Os preços e prazos são carregados do nosso catálogo oficial para o seu mercado.':
+    'Los precios y plazos se cargan de nuestro catálogo oficial para tu mercado.',
+  'Não foi possível carregar os pacotes agora.': 'No pudimos cargar los paquetes ahora.',
+  'Tentar novamente': 'Intentar de nuevo',
+  'Carregando pacotes...': 'Cargando paquetes...',
+  Selecionar: 'Seleccionar',
+  Selecionado: 'Seleccionado',
+  'Entrega em até 48h': 'Entrega en hasta 48h',
+  'após confirmação, materiais e aprovação do briefing':
+    'tras confirmación, materiales y aprobación del brief',
+  '3 a 7 dias úteis': '3 a 7 días hábiles',
+  'Prazo sob análise do projeto': 'Plazo sujeto a análisis del proyecto',
+  'Perfil de cliente recomendado': 'Perfil de cliente recomendado',
+  'Principais funcionalidades': 'Funcionalidades principales',
+  'Prazo estimado': 'Plazo estimado',
+  'Ver recomendação da IA': 'Ver recomendación de la IA',
+  'Recomendação da IA': 'Recomendación de la IA',
+  'Não foi possível obter a recomendação agora. Você pode continuar normalmente.':
+    'No pudimos obtener la recomendación ahora. Puedes continuar normalmente.',
+  'Prefiro informar um valor': 'Prefiero indicar un valor',
+  'Valor que você pretende investir (opcional)': 'Valor que piensas invertir (opcional)',
+  'Quanto você pretende investir?': '¿Cuánto piensas invertir?',
+  'Pacotes e investimento': 'Paquetes e inversión',
+  // Contato
+  Contato_titulo: 'Contacto',
+  'Quem vai receber a proposta?': '¿Quién recibirá la propuesta?',
+  'Seus dados serão usados exclusivamente para enviarmos o orçamento sob medida.':
+    'Tus datos se usarán exclusivamente para enviarte un presupuesto a medida.',
+  'Seu nome completo': 'Tu nombre completo',
+  'Seu WhatsApp': 'Tu WhatsApp',
+  'E-mail (opcional)': 'Correo electrónico (opcional)',
+  'Ex: Ana Silva': 'Ej.: Ana Silva',
+  'Por favor, informe seu nome (mínimo 2 caracteres).':
+    'Por favor, ingresa tu nombre (mínimo 2 caracteres).',
+  'Informe um WhatsApp válido com DDD, ex: (51) 99999-9999.':
+    'Ingresa un WhatsApp válido con código de área, ej.: (51) 99999-9999.',
+  'Informe um WhatsApp válido com código do país, ex: +44 20 7946 0958.':
+    'Ingresa un WhatsApp válido con código de país, ej.: +44 20 7946 0958.',
+  'Informe um e-mail válido ou deixe em branco.':
+    'Ingresa un correo electrónico válido o déjalo en blanco.',
+  // Resumo
+  Revisão: 'Revisión',
+  'Confira o resumo do seu briefing': 'Revisa el resumen de tu brief',
+  'Revise as informações antes de enviar. Você pode editar qualquer bloco com um clique.':
+    'Revisa la información antes de enviar. Puedes editar cualquier bloque con un clic.',
+  'Tipo de site': 'Tipo de sitio',
+  'Produtos e Pagamentos': 'Productos y pagos',
+  'Cardápio e Delivery': 'Menú y delivery',
+  'Negócio e Ramo': 'Negocio y rubro',
+  'Objetivo Principal': 'Objetivo principal',
+  'Seções desejadas': 'Secciones deseadas',
+  'Estilo e Cores': 'Estilo y colores',
+  'Conteúdo & Extras': 'Contenido y extras',
+  'Já possui:': 'Ya tiene:',
+  'Extras:': 'Extras:',
+  'Prazo e Investimento': 'Plazo e inversión',
+  Prazo: 'Plazo',
+  Orçamento: 'Presupuesto',
+  'Seus Dados de Contato': 'Tus datos de contacto',
+  Produtos: 'Productos',
+  Pagamentos: 'Pagos',
+  Categorias: 'Categorías',
+  Delivery: 'Delivery',
+  'Não informado': 'No informado',
+  Nenhum: 'Ninguno',
+  Nenhuma: 'Ninguna',
+  'Pacote escolhido': 'Paquete elegido',
+  'Investimento estimado': 'Inversión estimada',
+  'Não escolhido': 'No elegido',
+  'Planos de manutenção': 'Planes de mantenimiento',
+  'Quero saber sobre planos de manutenção': 'Quiero saber sobre planes de mantenimiento',
+  'Interesse em manutenção': 'Interés en mantenimiento',
+  'Recomendação da IA (justificativa)': 'Recomendación de la IA (justificación)',
+  'Enviar pelo WhatsApp': 'Enviar por WhatsApp',
+  Enviando: 'Enviando',
+  'Enviando...': 'Enviando...',
+  'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199':
+    'WhatsApp se abrirá con el mensaje preformateado para el número (51) 99227-6199',
+  Editar: 'Editar',
+  // Confirmação
+  'Recebemos seu briefing!': '¡Recibimos tu brief!',
+  'Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no WhatsApp, chame a gente pelo botão abaixo.':
+    'Tu propuesta será respondida pronto. Si no se abre automáticamente la conversación en WhatsApp, escríbenos con el botón de abajo.',
+  'Falar no WhatsApp': 'Hablar por WhatsApp',
+  Recomeçar: 'Empezar de nuevo',
+  'Nosso time vai analisar seu projeto e enviar uma proposta personalizada.':
+    'Nuestro equipo analizará tu proyecto y enviará una propuesta personalizada.',
+  'Briefing Enviado com Sucesso': 'Brief enviado con éxito',
+  Confirmação: 'Confirmación',
+  // Mercado (etapa)
+  'Onde você está?': '¿Dónde estás?',
+  'Escolha seu mercado. Isso define o idioma, a moeda e os pacotes exibidos.':
+    'Elige tu mercado. Esto define la moneda y los paquetes mostrados.',
+  Sugerido: 'Sugerido',
+  'Continuar com o mercado selecionado.': 'Continuar con el mercado seleccionado.',
+  Carregando: 'Cargando',
+  'Carregando...': 'Cargando...',
+  'Seu projeto tem particularidades: nossa equipe pode enviar uma proposta personalizada — a escolha do pacote continua livre.':
+    'Tu proyecto tiene particularidades: nuestro equipo puede enviar una propuesta personalizada — la elección del paquete sigue siendo libre.',
+  Manutenção: 'Mantenimiento',
+  'Sim, quero saber mais': 'Sí, quiero saber más',
+  'Não por enquanto': 'No por ahora',
+  // Títulos das etapas (sidebar)
+  'Tipo de site_titulo': 'Tipo de sitio',
+  'Produtos e pagamentos': 'Productos y pagos',
+  'Cardápio e delivery': 'Menú y delivery',
+  'Ramo e nome do negócio': 'Rubro y nombre del negocio',
+  'Objetivo principal': 'Objetivo principal',
+  'Estilo visual e cores': 'Estilo visual y colores',
+  'Conteúdo que já possui': 'Contenido que ya tienes',
+  'Funcionalidades extras': 'Funcionalidades extra',
+  'Prazo desejado': 'Plazo deseado',
+  'Seus dados de contato': 'Tus datos de contacto',
+  'Resumo e envio': 'Resumen y envío',
+  // Rótulos curtos da sidebar
+  Tipo: 'Tipo',
+  Loja: 'Tienda',
+  Cardápio: 'Menú',
+  Negócio: 'Negocio',
+  Objetivo: 'Objetivo',
+  Seções: 'Secciones',
+  Estilo: 'Estilo',
+  Conteúdo: 'Contenido',
+  Resumo: 'Resumen',
+  // Página inicial
+  'Orvy Lab | Briefing Rápido para Criação de Sites':
+    'Orvy Lab | Brief rápido para la creación de sitios web',
+  'Vamos criar o site do seu negócio': 'Creemos el sitio web de tu negocio',
+  'Responda algumas perguntas rápidas e receba uma proposta sob medida.':
+    'Responde unas preguntas rápidas y recibe una propuesta a medida.',
+  'Leva menos de 3 minutos.': 'Toma menos de 3 minutos.',
+  'Iniciar briefing': 'Iniciar brief',
+  Garantia: 'Garantía',
+  'Sem compromisso': 'Sin compromiso',
+  Agilidade: 'Agilidad',
+  'Resposta rápida': 'Respuesta rápida',
+  Exclusivo: 'Exclusivo',
+  'Sob medida': 'A medida',
+  // Etiquetas de idioma
+  Português: 'Português',
+  English: 'English',
+  Español: 'Español',
+}
+
+const DICTS: Record<Locale, Record<string, string>> = {
+  'pt-BR': {},
+  en: EN,
+  es: ES,
 }
 
 /** Retorna uma função de tradução para o idioma informado. */
 export function makeT(locale: Locale) {
-  return (text: string): string => (locale === 'en' ? (EN[text] ?? text) : text)
+  const dict = DICTS[locale] || {}
+  return (text: string): string => dict[text] ?? text
 }
