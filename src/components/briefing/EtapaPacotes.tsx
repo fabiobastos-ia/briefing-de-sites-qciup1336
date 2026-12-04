@@ -25,7 +25,8 @@ type RecState = 'idle' | 'loading' | 'ready' | 'error'
 // recomendação da IA via backend e opção de valor livre.
 export default function EtapaPacotes({ mercado }: Props) {
   const { data, updateData } = useBriefing()
-  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
+  const locale = (data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es'
+  const t = makeT(locale)
 
   const [pacotes, setPacotes] = useState<PacoteComercial[]>([])
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -157,7 +158,7 @@ export default function EtapaPacotes({ mercado }: Props) {
                         {p.preco_exibicao}
                       </p>
                       <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                        {campoPacote(p, data.idioma || 'pt-BR', 'resumo')}
+                        {campoPacote(p, locale, 'resumo')}
                       </p>
                     </div>
                     {isSelected && (
@@ -167,13 +168,13 @@ export default function EtapaPacotes({ mercado }: Props) {
                     )}
                   </div>
 
-                  {funcionalidadesPacote(p, data.idioma || 'pt-BR').length > 0 && (
+                  {funcionalidadesPacote(p, locale).length > 0 && (
                     <div className="mt-3 pt-3 border-t border-[#2A3047]/60">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                         {t('Principais funcionalidades')}
                       </p>
                       <ul className="space-y-1">
-                        {funcionalidadesPacote(p, data.idioma || 'pt-BR').map((f) => (
+                        {funcionalidadesPacote(p, locale).map((f) => (
                           <li
                             key={f}
                             className="text-xs sm:text-sm text-[#F2F4FA]/90 flex items-start gap-2"
@@ -199,7 +200,7 @@ export default function EtapaPacotes({ mercado }: Props) {
                         <strong className="text-[#F2F4FA] font-semibold">
                           {t('Perfil de cliente recomendado')}:{' '}
                         </strong>
-                        {campoPacote(p, data.idioma || 'pt-BR', 'perfil_cliente')}
+                        {campoPacote(p, locale, 'perfil_cliente')}
                       </span>
                     </p>
                     <p className="text-muted-foreground flex items-start gap-1.5">
@@ -208,7 +209,7 @@ export default function EtapaPacotes({ mercado }: Props) {
                         <strong className="text-[#F2F4FA] font-semibold">
                           {t('Prazo estimado')}:{' '}
                         </strong>
-                        {campoPacote(p, data.idioma || 'pt-BR', 'prazo_entrega')}
+                        {campoPacote(p, locale, 'prazo_entrega')}
                         {isStart && (
                           <span className="block text-[11px] text-muted-foreground/80">
                             ({t('após confirmação, materiais e aprovação do briefing')})
