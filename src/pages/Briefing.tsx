@@ -201,7 +201,7 @@ const PRAZOS = ['Urgente (até 2 semanas)', 'Em 1 mês', 'Em 2 a 3 meses', 'Sem 
 import EtapaMercado from '@/components/briefing/EtapaMercado'
 import EtapaPacotes from '@/components/briefing/EtapaPacotes'
 import { validarContato } from '@/lib/contato'
-import { localeFromMercado, makeT } from '@/lib/i18n'
+import { makeT } from '@/lib/i18n'
 import { enviarBriefingComercial } from '@/services/comercial'
 
 export default function Briefing() {
@@ -220,7 +220,7 @@ export default function Briefing() {
   } = useBriefing()
 
   const navigate = useNavigate()
-  const t = makeT(localeFromMercado(data.mercado))
+  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [contactErrors, setContactErrors] = useState<{
     nome?: string

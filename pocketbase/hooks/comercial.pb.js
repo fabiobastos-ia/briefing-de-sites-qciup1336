@@ -28,6 +28,15 @@ routerAdd('POST', '/backend/v1/recomendar-pacote', (e) => {
       upgrade:
         'For the scope you described, the {rec} package fits better than the {esc} you chose. You can continue with {esc}, but consider the upgrade.',
     },
+    es: {
+      start: 'Tu proyecto es un sitio web sencillo y enfocado. Recomendamos el START.',
+      advanced:
+        'Tu proyecto pide un diseño más elaborado, más secciones o integraciones. Recomendamos el ADVANCED.',
+      ultra:
+        'Tu proyecto implica un sistema, panel de administración, automatizaciones o un catálogo grande. Recomendamos el ULTRA, con una propuesta personalizada de nuestro equipo.',
+      upgrade:
+        'Para el alcance que describiste, el paquete {rec} encaja mejor que el {esc} elegido. Puedes continuar con {esc}, pero vale la pena considerar la mejora.',
+    },
   }
   const pick = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   const arr = (v, max) => {
@@ -46,6 +55,10 @@ routerAdd('POST', '/backend/v1/recomendar-pacote', (e) => {
   if (!MERCADOS.includes(mercado)) return e.json(400, { error: 'mercado_invalido' })
   const b = body.briefing
   if (!b || typeof b !== 'object') return e.json(400, { error: 'briefing_invalido' })
+  const IDIOMAS = ['pt-BR', 'en', 'es']
+  const idiomaBruto = pick(b.idioma, 10)
+  const idioma = IDIOMAS.includes(idiomaBruto) ? idiomaBruto : 'pt-BR'
+  const chave = idioma === 'pt-BR' ? 'pt' : idioma
 
   // Regra determinística (spec 3.2): ULTRA > ADVANCED > START.
   const tipo = pick(b.tipo, 100)
@@ -79,8 +92,7 @@ routerAdd('POST', '/backend/v1/recomendar-pacote', (e) => {
     rec = 'advanced'
   }
 
-  const idioma = mercado === 'eu' ? 'en' : 'pt'
-  const t = TEXTOS[idioma]
+  const t = TEXTOS[chave]
   let justificativa = t[rec]
   const esc = SLUGS.includes(pick(b.pacoteEscolhido, 20)) ? pick(b.pacoteEscolhido, 20) : ''
   const upgradeDe = esc && RANK[esc] < RANK[rec] ? esc : null
@@ -121,6 +133,15 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
         'Your project involves a system, admin area, automations or a large catalogue. We recommend ULTRA, with a tailored proposal from our team.',
       upgrade:
         'For the scope you described, the {rec} package fits better than the {esc} you chose. You can continue with {esc}, but consider the upgrade.',
+    },
+    es: {
+      start: 'Tu proyecto es un sitio web sencillo y enfocado. Recomendamos el START.',
+      advanced:
+        'Tu proyecto pide un diseño más elaborado, más secciones o integraciones. Recomendamos el ADVANCED.',
+      ultra:
+        'Tu proyecto implica un sistema, panel de administración, automatizaciones o un catálogo grande. Recomendamos el ULTRA, con una propuesta personalizada de nuestro equipo.',
+      upgrade:
+        'Para el alcance que describiste, el paquete {rec} encaja mejor que el {esc} elegido. Puedes continuar con {esc}, pero vale la pena considerar la mejora.',
     },
   }
   const ROT = {
@@ -192,6 +213,40 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
       eu: 'Europe',
       caso_especial: 'Tailored proposal (special case)',
     },
+    es: {
+      titulo: '🧾 *Nuevo Briefing de Sitio Web*',
+      mercado: 'Mercado',
+      tipo: 'Tipo de sitio web',
+      descricao: 'Descripción',
+      produtos: 'Cantidad de productos',
+      pagamentos: 'Medios de pago',
+      categorias: 'Categorías del menú',
+      delivery: 'Delivery',
+      ramo: 'Rubro',
+      negocio: 'Nombre del negocio',
+      objetivo: 'Objetivo principal',
+      secoes: 'Estructura (secciones)',
+      estilo: 'Estilo visual',
+      paleta: 'Paleta de colores',
+      materiais: 'Contenido ya disponible',
+      extras: 'Funcionalidades extra',
+      prazo: 'Plazo deseado',
+      pacote: 'Paquete elegido',
+      recomendacao: 'Recomendación de la IA',
+      investimento: 'Inversión estimada',
+      manutencao: 'Interés en mantenimiento',
+      cliente: '👤 *Cliente*',
+      nome: 'Nombre',
+      whatsapp: 'WhatsApp',
+      email: 'Correo electrónico',
+      nao_informado: 'No informado',
+      nenhum: 'Ninguno',
+      sim: 'Sí',
+      nao: 'No',
+      br: 'Brasil',
+      eu: 'Europa',
+      caso_especial: 'Propuesta personalizada (caso especial)',
+    },
   }
   const pick = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   const arr = (v, max) => {
@@ -225,6 +280,10 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
   if (!MERCADOS.includes(mercado)) return e.json(400, { error: 'mercado_invalido' })
   const b = body.briefing
   if (!b || typeof b !== 'object') return e.json(400, { error: 'briefing_invalido' })
+  const IDIOMAS = ['pt-BR', 'en', 'es']
+  const idiomaBruto = pick(b.idioma, 10)
+  const idioma = IDIOMAS.includes(idiomaBruto) ? idiomaBruto : 'pt-BR'
+  const chave = idioma === 'pt-BR' ? 'pt' : idioma
 
   // Regra determinística (mesma do recomendar-pacote).
   const tipo = pick(b.tipo, 100)
@@ -258,9 +317,8 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
     rec = 'advanced'
   }
 
-  const idioma = mercado === 'eu' ? 'en' : 'pt'
-  const t = TEXTOS[idioma]
-  const L = ROT[idioma]
+  const t = TEXTOS[chave]
+  const L = ROT[chave]
   const esc = SLUGS.includes(pick(b.pacoteEscolhido, 20)) ? pick(b.pacoteEscolhido, 20) : ''
   const upgradeDe = esc && RANK[esc] < RANK[rec] ? esc : null
   let texto = t[rec]
@@ -283,7 +341,7 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
   const manutencao = pick(b.interesseManutencao, 5)
   const interesseManutencao = manutencao === 'sim' || manutencao === 'nao' ? manutencao : ''
 
-  // Mensagem do WhatsApp montada no servidor, no idioma do mercado.
+  // Mensagem do WhatsApp montada no servidor, no idioma escolhido pelo visitante.
   const linhas = [L.titulo, '']
   linhas.push(`*${L.mercado}:* ${L[mercado]}`)
   linhas.push(`*${L.tipo}:* ${tipo}`)

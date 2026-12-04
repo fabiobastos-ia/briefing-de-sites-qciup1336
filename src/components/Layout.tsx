@@ -3,12 +3,21 @@ import { Outlet, useLocation, Link } from 'react-router-dom'
 import { MessageSquare } from 'lucide-react'
 import Logo from './Logo'
 import { useBriefing } from '@/context/BriefingContext'
+import { makeT } from '@/lib/i18n'
+
+// Bandeiras do seletor compacto de idioma (mesma lista da página inicial).
+const IDIOMAS = [
+  { locale: 'pt-BR', flag: '🇧🇷', label: 'Português' },
+  { locale: 'en', flag: '🇺🇸', label: 'English' },
+  { locale: 'es', flag: '🇪🇸', label: 'Español' },
+] as const
 
 export default function Layout() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
-  const { progressPercentage, activeStep } = useBriefing()
+  const { progressPercentage, activeStep, data, updateData } = useBriefing()
+  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
 
   const isBriefing = pathname === '/briefing'
   const isHomeOrConfirmation = pathname === '/' || pathname === '/confirmacao'
@@ -27,7 +36,7 @@ export default function Layout() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:ring-2 focus:ring-ring focus:text-primary"
       >
-        Pular para o conteúdo
+        {t('Pular para o conteúdo')}
       </a>
 
       {/* Header Fixo (~64px) */}
@@ -35,12 +44,40 @@ export default function Layout() {
         <div className="container h-full max-w-[1100px] flex items-center justify-between px-4 sm:px-6">
           <Logo size="sm" />
 
+          {/* Seletor compacto de idioma: troca sem perder respostas */}
+          <div
+            role="group"
+            aria-label={t('Escolha o idioma da interface')}
+            className="flex items-center gap-1 mr-2"
+          >
+            {IDIOMAS.map((opt) => {
+              const isActive = data.idioma === opt.locale
+              return (
+                <button
+                  key={opt.locale}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-label={`${t(opt.label)} — ${t('Escolha o idioma da interface')}`}
+                  title={`${t(opt.label)} (${t('Idioma')})`}
+                  onClick={() => updateData({ idioma: opt.locale })}
+                  className={`min-h-[32px] min-w-[36px] px-1.5 py-1 rounded-full text-base leading-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isActive
+                      ? 'bg-primary/15 ring-1 ring-primary'
+                      : 'opacity-60 hover:opacity-100 hover:bg-[#1C2133]'
+                  }`}
+                >
+                  <span aria-hidden="true">{opt.flag}</span>
+                </button>
+              )
+            })}
+          </div>
+
           {/* Botão discreto de WhatsApp à direita */}
           <a
             href="https://wa.me/5551992276199"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Falar conosco no WhatsApp (abre em nova aba)"
+            aria-label={t('Falar conosco no WhatsApp (abre em nova aba)')}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#2A3047] hover:border-whatsapp/60 bg-[#151926] hover:bg-[#1C2133] text-sm font-medium text-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp"
           >
             <span className="relative flex h-2 w-2">
@@ -86,7 +123,9 @@ export default function Layout() {
       {isHomeOrConfirmation && (
         <footer className="w-full border-t border-[#2A3047]/40 bg-[#0C0E14] py-6 text-center text-xs text-muted-foreground">
           <div className="container max-w-[1100px] flex flex-col sm:flex-row items-center justify-between gap-3 px-4">
-            <p>© {new Date().getFullYear()} Orvy Lab · Todos os direitos reservados</p>
+            <p>
+              © {new Date().getFullYear()} Orvy Lab · {t('Todos os direitos reservados')}
+            </p>
             <a
               href="https://wa.me/5551992276199"
               target="_blank"

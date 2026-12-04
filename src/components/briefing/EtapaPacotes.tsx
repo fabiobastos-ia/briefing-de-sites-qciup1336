@@ -19,7 +19,7 @@ type RecState = 'idle' | 'loading' | 'ready' | 'error'
 // recomendação da IA via backend e opção de valor livre.
 export default function EtapaPacotes({ mercado }: Props) {
   const { data, updateData } = useBriefing()
-  const t = makeT(mercado === 'eu' ? 'en' : 'pt')
+  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
 
   const [pacotes, setPacotes] = useState<PacoteComercial[]>([])
   const [loadState, setLoadState] = useState<LoadState>('loading')

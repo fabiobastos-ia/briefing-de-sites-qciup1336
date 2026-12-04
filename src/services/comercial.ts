@@ -56,7 +56,7 @@ export async function recomendarPacote(
   }
 }
 
-// Valida e grava o briefing no backend; devolve a mensagem do WhatsApp no idioma do mercado.
+// Valida e grava o briefing no backend; devolve a mensagem do WhatsApp no idioma escolhido pelo visitante.
 export async function enviarBriefingComercial(
   mercado: Mercado,
   data: BriefingData,

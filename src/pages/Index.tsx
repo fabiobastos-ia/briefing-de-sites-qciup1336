@@ -3,11 +3,24 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react'
 import logoOrvyLab from '@/assets/file000000007290820ea4762e16aed785d4-81365.png'
 import { Button } from '@/components/ui/button'
+import { useBriefing } from '@/context/BriefingContext'
+import { makeT } from '@/lib/i18n'
+
+// Chips de idioma: escolha explícita do visitante, independente do mercado.
+const IDIOMAS = [
+  { locale: 'pt-BR', flag: '🇧🇷', label: 'Português' },
+  { locale: 'en', flag: '🇺🇸', label: 'English' },
+  { locale: 'es', flag: '🇪🇸', label: 'Español' },
+] as const
 
 export default function Index() {
+  const { data, updateData } = useBriefing()
+  const t = makeT((data.idioma || 'pt-BR') as 'pt-BR' | 'en' | 'es')
+
   useEffect(() => {
-    document.title = 'Orvy Lab | Briefing Rápido para Criação de Sites'
-  }, [])
+    document.title = t('Orvy Lab | Briefing Rápido para Criação de Sites')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.idioma])
 
   return (
     <div className="relative flex-1 flex flex-col justify-center items-center px-4 py-12 sm:py-20 overflow-hidden">
@@ -23,7 +36,7 @@ export default function Index() {
           <Link
             to="/briefing"
             className="inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-2xl"
-            aria-label="Orvy Lab - Iniciar briefing"
+            aria-label="Orvy Lab"
           >
             <img
               src={logoOrvyLab}
@@ -37,14 +50,43 @@ export default function Index() {
 
         {/* Headline */}
         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#F2F4FA] leading-[1.15] mb-5 animate-fade-rise [animation-delay:60ms]">
-          Vamos criar o site do seu negócio
+          {t('Vamos criar o site do seu negócio')}
         </h1>
 
         {/* Subtítulo */}
-        <p className="text-base sm:text-xl text-[#9AA3C0] max-w-[540px] leading-relaxed mb-10 sm:mb-12 animate-fade-rise [animation-delay:120ms]">
-          Responda algumas perguntas rápidas e receba uma proposta sob medida.{' '}
-          <strong className="text-[#F2F4FA] font-medium">Leva menos de 3 minutos.</strong>
+        <p className="text-base sm:text-xl text-[#9AA3C0] max-w-[540px] leading-relaxed mb-6 sm:mb-8 animate-fade-rise [animation-delay:120ms]">
+          {t('Responda algumas perguntas rápidas e receba uma proposta sob medida.')}{' '}
+          <strong className="text-[#F2F4FA] font-medium">{t('Leva menos de 3 minutos.')}</strong>
         </p>
+
+        {/* Seletor de idioma: 3 bandeiras, traduz a página na hora sem recarregar */}
+        <div
+          role="group"
+          aria-label={t('Escolha o idioma da interface')}
+          className="flex flex-wrap items-center justify-center gap-2 mb-10 sm:mb-12 animate-fade-rise [animation-delay:150ms]"
+        >
+          {IDIOMAS.map((opt) => {
+            const isActive = data.idioma === opt.locale
+            return (
+              <button
+                key={opt.locale}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => updateData({ idioma: opt.locale })}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full border text-sm font-semibold transition-all flex items-center gap-2 ${
+                  isActive
+                    ? 'bg-primary text-[#06251F] border-primary shadow-glow'
+                    : 'bg-[#151926] text-[#F2F4FA] border-[#2A3047] hover:border-primary/50'
+                }`}
+              >
+                <span aria-hidden="true" className="text-base leading-none">
+                  {opt.flag}
+                </span>
+                <span>{t(opt.label)}</span>
+              </button>
+            )
+          })}
+        </div>
 
         {/* Botão gigante primário "Iniciar briefing" */}
         <div className="w-full max-w-[420px] mb-12 sm:mb-16 animate-fade-rise [animation-delay:180ms]">
@@ -54,7 +96,7 @@ export default function Index() {
             className="w-full h-14 sm:h-16 text-lg font-bold rounded-2xl bg-primary text-[#06251F] hover:bg-[#14B8A6] shadow-glow transition-all active:scale-[0.98] border-0"
           >
             <Link to="/briefing" className="inline-flex items-center justify-center gap-3">
-              <span>Iniciar briefing</span>
+              <span>{t('Iniciar briefing')}</span>
               <ArrowRight
                 className="size-5 transition-transform group-hover:translate-x-1"
                 aria-hidden="true"
@@ -70,8 +112,10 @@ export default function Index() {
               <ShieldCheck className="size-5" aria-hidden="true" />
             </div>
             <div className="text-left">
-              <p className="text-xs text-muted-foreground uppercase font-semibold">Garantia</p>
-              <p className="text-sm font-semibold text-[#F2F4FA]">Sem compromisso</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">
+                {t('Garantia')}
+              </p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">{t('Sem compromisso')}</p>
             </div>
           </div>
 
@@ -80,8 +124,10 @@ export default function Index() {
               <Zap className="size-5" aria-hidden="true" />
             </div>
             <div className="text-left">
-              <p className="text-xs text-muted-foreground uppercase font-semibold">Agilidade</p>
-              <p className="text-sm font-semibold text-[#F2F4FA]">Resposta rápida</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">
+                {t('Agilidade')}
+              </p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">{t('Resposta rápida')}</p>
             </div>
           </div>
 
@@ -90,8 +136,10 @@ export default function Index() {
               <Sparkles className="size-5" aria-hidden="true" />
             </div>
             <div className="text-left">
-              <p className="text-xs text-muted-foreground uppercase font-semibold">Exclusivo</p>
-              <p className="text-sm font-semibold text-[#F2F4FA]">Sob medida</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">
+                {t('Exclusivo')}
+              </p>
+              <p className="text-sm font-semibold text-[#F2F4FA]">{t('Sob medida')}</p>
             </div>
           </div>
         </div>

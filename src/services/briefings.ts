@@ -29,6 +29,7 @@ export async function saveBriefing(data: BriefingData): Promise<SaveBriefingResu
       investimento: data.investimento,
       nome: data.nome,
       whatsapp: data.whatsapp,
+      idioma: data.idioma || 'pt-BR',
     })
 
     return { success: true, id: record.id }
