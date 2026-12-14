@@ -691,7 +691,6 @@ const ES: Record<string, string> = {
   'Enviando...': 'Enviando...',
   'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199':
     'WhatsApp se abrirá con el mensaje preformateado para el número (51) 99227-6199',
-  Editar: 'Editar',
   // Confirmação
   'Recebemos seu briefing!': '¡Recibimos tu brief!',
   'Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no WhatsApp, chame a gente pelo botão abaixo.':

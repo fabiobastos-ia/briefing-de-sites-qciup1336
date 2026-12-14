@@ -15,12 +15,12 @@ const IDIOMAS = [
 
 export default function Index() {
   const { data, updateData } = useBriefing()
-  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
+  const t = makeT(isLocale(data?.idioma) ? data.idioma : 'pt-BR')
 
   useEffect(() => {
     document.title = t('Orvy Lab | Briefing Rápido para Criação de Sites')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.idioma])
+  }, [data?.idioma])
 
   return (
     <div className="relative flex-1 flex flex-col justify-center items-center px-4 py-12 sm:py-20 overflow-hidden">
@@ -38,7 +38,7 @@ export default function Index() {
           className="flex flex-wrap items-center justify-center gap-2 mb-6 sm:mb-8 animate-fade-rise"
         >
           {IDIOMAS.map((opt) => {
-            const isActive = data.idioma === opt.locale
+            const isActive = data?.idioma === opt.locale
             return (
               <button
                 key={opt.locale}
