@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { MessageSquare, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBriefing } from '@/context/BriefingContext'
@@ -8,22 +8,24 @@ import { isLocale, makeT } from '@/lib/i18n'
 export default function Confirmacao() {
   const { data, enviado, resetBriefing } = useBriefing()
   const navigate = useNavigate()
-  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
+  // Sem dados de briefing carregados, cai no idioma padrão em vez de ler `data.idioma` de um valor ausente.
+  const idioma = isLocale(data?.idioma) ? data.idioma : 'pt-BR'
+  const t = makeT(idioma)
 
   useEffect(() => {
-    document.title = `${t('Briefing Enviado com Sucesso')} | Orvy Lab`
-    if (!enviado) {
-      navigate('/', { replace: true })
+    if (enviado) {
+      document.title = `${t('Briefing Enviado com Sucesso')} | Orvy Lab`
     }
-  }, [enviado, navigate, t])
+  }, [enviado, t])
 
   const handleRestart = () => {
     resetBriefing()
     navigate('/')
   }
 
+  // Acesso direto ao link sem briefing enviado: volta para a home.
   if (!enviado) {
-    return null
+    return <Navigate to="/" replace />
   }
 
   return (

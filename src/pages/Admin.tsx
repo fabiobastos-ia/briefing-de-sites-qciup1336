@@ -70,6 +70,9 @@ export default function Admin() {
   const [filtroMercado, setFiltroMercado] = useState<'todos' | Mercado>('todos')
   const [filtroData, setFiltroData] = useState('')
   const [carregandoBriefings, setCarregandoBriefings] = useState(false)
+  const [paginaBriefings, setPaginaBriefings] = useState(1)
+  const [totalPaginasBriefings, setTotalPaginasBriefings] = useState(1)
+  const [totalBriefings, setTotalBriefings] = useState(0)
 
   // --- Pacotes ---
   const [pacotes, setPacotes] = useState<LinhaPacote[]>([])
@@ -125,41 +128,47 @@ export default function Admin() {
     setAuthed(false)
   }
 
-  const carregarBriefings = useCallback(async () => {
-    setCarregandoBriefings(true)
-    try {
-      const filtro: string[] = []
-      if (filtroMercado !== 'todos') filtro.push(`mercado = "${filtroMercado}"`)
-      if (filtroData) filtro.push(`created >= "${filtroData} 00:00:00"`)
-      const records = await pb.collection('briefings').getList(1, 100, {
-        sort: '-created',
-        ...(filtro.length ? { filter: filtro.join(' && ') } : {}),
-      })
-      setBriefings(
-        records.items.map((r) => ({
-          id: String(r.id),
-          created: String(r.created ?? ''),
-          mercado: String(r.mercado ?? ''),
-          tipo: String(r.tipo ?? ''),
-          negocio: String(r.negocio ?? ''),
-          nome: String(r.nome ?? ''),
-          whatsapp: String(r.whatsapp ?? ''),
-          email: String(r.email ?? ''),
-          pacoteEscolhido: String(r.pacote_escolhido ?? ''),
-          pacoteRecomendado: String(r.pacote_recomendado ?? ''),
-          investimento: String(r.investimento_estimado ?? ''),
-          investimentoLivre: String(r.investimento_livre ?? ''),
-          casoEspecial: Boolean(r.caso_especial),
-          interesseManutencao: String(r.interesse_manutencao ?? ''),
-        })),
-      )
-    } catch {
-      toast({ title: 'Falha ao carregar briefings.', variant: 'destructive' })
-    } finally {
-      setCarregandoBriefings(false)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroMercado, filtroData])
+  const carregarBriefings = useCallback(
+    async (pagina = 1) => {
+      setCarregandoBriefings(true)
+      try {
+        const filtro: string[] = []
+        if (filtroMercado !== 'todos') filtro.push(`mercado = "${filtroMercado}"`)
+        if (filtroData) filtro.push(`created >= "${filtroData} 00:00:00"`)
+        const records = await pb.collection('briefings').getList(pagina, 100, {
+          sort: '-created',
+          ...(filtro.length ? { filter: filtro.join(' && ') } : {}),
+        })
+        setPaginaBriefings(records.page)
+        setTotalPaginasBriefings(Math.max(1, records.totalPages))
+        setTotalBriefings(records.totalItems)
+        setBriefings(
+          records.items.map((r) => ({
+            id: String(r.id),
+            created: String(r.created ?? ''),
+            mercado: String(r.mercado ?? ''),
+            tipo: String(r.tipo ?? ''),
+            negocio: String(r.negocio ?? ''),
+            nome: String(r.nome ?? ''),
+            whatsapp: String(r.whatsapp ?? ''),
+            email: String(r.email ?? ''),
+            pacoteEscolhido: String(r.pacote_escolhido ?? ''),
+            pacoteRecomendado: String(r.pacote_recomendado ?? ''),
+            investimento: String(r.investimento_estimado ?? ''),
+            investimentoLivre: String(r.investimento_livre ?? ''),
+            casoEspecial: Boolean(r.caso_especial),
+            interesseManutencao: String(r.interesse_manutencao ?? ''),
+          })),
+        )
+      } catch {
+        toast({ title: 'Falha ao carregar briefings.', variant: 'destructive' })
+      } finally {
+        setCarregandoBriefings(false)
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [filtroMercado, filtroData],
+  )
 
   const carregarPacotes = useCallback(async () => {
     setCarregandoPacotes(true)
@@ -362,7 +371,7 @@ export default function Admin() {
               <Button
                 type="button"
                 size="sm"
-                onClick={carregarBriefings}
+                onClick={() => carregarBriefings(1)}
                 className="h-10 rounded-xl bg-primary text-[#06251F] hover:bg-[#14B8A6] font-bold"
               >
                 Filtrar
@@ -450,6 +459,39 @@ export default function Admin() {
                   </tbody>
                 </table>
               </div>
+            )}
+
+            {!carregandoBriefings && totalBriefings > 0 && (
+              <nav
+                aria-label="Paginação de briefings"
+                className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"
+              >
+                <span>
+                  Página {paginaBriefings} de {totalPaginasBriefings} · {totalBriefings} briefings
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={paginaBriefings <= 1}
+                    onClick={() => carregarBriefings(paginaBriefings - 1)}
+                    className="h-9 rounded-xl border-[#2A3047] bg-[#151926] text-[#F2F4FA]"
+                  >
+                    Anterior
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={paginaBriefings >= totalPaginasBriefings}
+                    onClick={() => carregarBriefings(paginaBriefings + 1)}
+                    className="h-9 rounded-xl border-[#2A3047] bg-[#151926] text-[#F2F4FA]"
+                  >
+                    Próxima
+                  </Button>
+                </div>
+              </nav>
             )}
           </section>
         )}
