@@ -654,6 +654,82 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
     rec2.set('caso_especial', casoEspecial)
     rec2.set('interesse_manutencao', interesseManutencao)
     rec2.set('versao_form', 2)
+    rec2.set('sync_status', 'pending')
+    $app.save(rec2)
+
+    // Envio ao backend ORVY (server-side). Falha grava sync_status failed e não quebra a resposta.
+    try {
+      const chaveOrvy = $os.getenv('ORVY_INTEGRATION_KEY')
+      if (!chaveOrvy) throw new Error('chave_nao_configurada')
+      const IDIOMA_ORVY = { 'pt-BR': 'pt', en: 'en', es: 'es' }
+      const CAMPOS_ORVY = [
+        'tipo',
+        'outro_tipo',
+        'ramo',
+        'negocio',
+        'objetivo',
+        'secoes',
+        'estilo',
+        'paleta',
+        'conteudo',
+        'extras',
+        'produtos_faixa',
+        'meios_pagamento',
+        'categorias_cardapio',
+        'delivery',
+        'entrega',
+        'prazo',
+        'investimento',
+        'nome',
+        'whatsapp',
+        'email',
+        'pacote_escolhido',
+        'pacote_recomendado',
+        'justificativa_ia',
+        'investimento_estimado',
+        'caso_especial',
+        'interesse_manutencao',
+        'mercado',
+      ]
+      const payload = {
+        origem: 'briefing-site',
+        idioma: IDIOMA_ORVY[rec2.getString('idioma')] || 'pt',
+        briefing_id: rec2.id,
+      }
+      for (const c of CAMPOS_ORVY) payload[c] = rec2.get(c)
+      const corpo = JSON.stringify(payload)
+      const ts = String(Math.floor(Date.now() / 1000))
+      const assinatura = $security.hs256(ts + '.' + corpo, chaveOrvy)
+      const res = $http.send({
+        url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+        method: 'POST',
+        body: corpo,
+        timeout: 15,
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': rec2.id,
+          'X-Orvy-Timestamp': ts,
+          'X-Orvy-Signature': assinatura,
+        },
+      })
+      const pr = res.json && res.json.protocolo
+      if (
+        res.statusCode >= 200 &&
+        res.statusCode < 300 &&
+        typeof pr === 'string' &&
+        /^ORV-[A-Z0-9]{6}$/.test(pr)
+      ) {
+        rec2.set('protocolo', pr)
+        rec2.set('sync_status', 'synced')
+        rec2.set('sync_error', '')
+      } else {
+        rec2.set('sync_status', 'failed')
+        rec2.set('sync_error', 'orvy_http_' + res.statusCode)
+      }
+    } catch (errSync) {
+      rec2.set('sync_status', 'failed')
+      rec2.set('sync_error', String(errSync).slice(0, 300))
+    }
     $app.save(rec2)
 
     return e.json(200, {
@@ -663,9 +739,112 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
       justificativa: texto,
       caso_especial: casoEspecial,
       investimento_estimado: investimentoEstimado,
+      protocolo: rec2.getString('protocolo'),
+      sync_status: rec2.getString('sync_status'),
     })
   } catch (err) {
     console.error('briefing-comercial: falha ao gravar', String(err))
     return e.json(400, { error: 'falha_ao_salvar' })
   }
 })
+
+// Reenvio ao ORVY de um briefing já gravado (mesma Idempotency-Key = id do registro local).
+routerAdd(
+  'POST',
+  '/backend/v1/briefing-sincronizar',
+  (e) => {
+    const body = e.requestInfo().body || {}
+    const id = typeof body.id === 'string' ? body.id.slice(0, 20) : ''
+    let rec2 = null
+    try {
+      rec2 = $app.findRecordById('briefings', id)
+    } catch (_) {
+      rec2 = null
+    }
+    if (!rec2) return e.json(404, { error: 'nao_encontrado' })
+    if (rec2.getString('sync_status') === 'synced') {
+      return e.json(200, { sync_status: 'synced', protocolo: rec2.getString('protocolo') })
+    }
+
+    try {
+      const chaveOrvy = $os.getenv('ORVY_INTEGRATION_KEY')
+      if (!chaveOrvy) throw new Error('chave_nao_configurada')
+      const IDIOMA_ORVY = { 'pt-BR': 'pt', en: 'en', es: 'es' }
+      const CAMPOS_ORVY = [
+        'tipo',
+        'outro_tipo',
+        'ramo',
+        'negocio',
+        'objetivo',
+        'secoes',
+        'estilo',
+        'paleta',
+        'conteudo',
+        'extras',
+        'produtos_faixa',
+        'meios_pagamento',
+        'categorias_cardapio',
+        'delivery',
+        'entrega',
+        'prazo',
+        'investimento',
+        'nome',
+        'whatsapp',
+        'email',
+        'pacote_escolhido',
+        'pacote_recomendado',
+        'justificativa_ia',
+        'investimento_estimado',
+        'caso_especial',
+        'interesse_manutencao',
+        'mercado',
+      ]
+      const payload = {
+        origem: 'briefing-site',
+        idioma: IDIOMA_ORVY[rec2.getString('idioma')] || 'pt',
+        briefing_id: rec2.id,
+      }
+      for (const c of CAMPOS_ORVY) payload[c] = rec2.get(c)
+      const corpo = JSON.stringify(payload)
+      const ts = String(Math.floor(Date.now() / 1000))
+      const assinatura = $security.hs256(ts + '.' + corpo, chaveOrvy)
+      const res = $http.send({
+        url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+        method: 'POST',
+        body: corpo,
+        timeout: 15,
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': rec2.id,
+          'X-Orvy-Timestamp': ts,
+          'X-Orvy-Signature': assinatura,
+        },
+      })
+      const pr = res.json && res.json.protocolo
+      if (
+        res.statusCode >= 200 &&
+        res.statusCode < 300 &&
+        typeof pr === 'string' &&
+        /^ORV-[A-Z0-9]{6}$/.test(pr)
+      ) {
+        rec2.set('protocolo', pr)
+        rec2.set('sync_status', 'synced')
+        rec2.set('sync_error', '')
+      } else {
+        rec2.set('sync_status', 'failed')
+        rec2.set('sync_error', 'orvy_http_' + res.statusCode)
+      }
+    } catch (errSync) {
+      rec2.set('sync_status', 'failed')
+      rec2.set('sync_error', String(errSync).slice(0, 300))
+    }
+    $app.save(rec2)
+
+    return e.json(200, {
+      sync_status: rec2.getString('sync_status'),
+      protocolo: rec2.getString('protocolo'),
+      sync_error: rec2.getString('sync_error'),
+    })
+  },
+  $apis.requireAuth(),
+)
