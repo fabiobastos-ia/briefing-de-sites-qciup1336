@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:40:04.352Z",
+  "generatedAt": "2026-12-16T02:15:46.618Z",
   "collections": [
     {
       "name": "users",
@@ -273,9 +273,9 @@
       "apiRules": {
         "list": "ativo = true || @request.auth.id != \"\"",
         "view": "ativo = true || @request.auth.id != \"\"",
-        "create": "@request.auth.id != \"\"",
-        "update": "@request.auth.id != \"\"",
-        "delete": "@request.auth.id != \"\""
+        "create": null,
+        "update": null,
+        "delete": null
       },
       "fields": [
         {

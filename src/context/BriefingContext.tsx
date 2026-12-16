@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { detectarLocale, isLocale } from '@/lib/i18n'
+import { isLocale } from '@/lib/i18n'
 
 export interface BriefingData {
   tipo: string
@@ -26,6 +26,7 @@ export interface BriefingData {
   whatsapp: string
   // Comercial: mercado, pacote, e-mail, manutenção e recomendação da IA
   // Idioma da interface: escolha explícita do visitante (pt-BR | en | es), independente do mercado.
+  // Inicialização na HOME: quando o visitante ainda não escolheu, o padrão é 'en'.
   idioma: string
   mercado: string
   pacoteEscolhido: string
@@ -137,14 +138,15 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
       const stored = sessionStorage.getItem(STORAGE_KEY)
       if (stored) {
         const parsed = JSON.parse(stored)
-        // Migra sessões antigas salvas sem idioma; nunca deriva do mercado.
-        if (!isLocale(parsed?.idioma)) parsed.idioma = detectarLocale()
+        // Migra sessões antigas salvas sem idioma para o mesmo padrão da home ('en');
+        // nunca deriva do mercado.
+        if (!isLocale(parsed?.idioma)) parsed.idioma = 'en'
         return { ...INITIAL_BRIEFING_DATA, ...parsed }
       }
     } catch {
       /* intentionally ignored */
     }
-    return { ...INITIAL_BRIEFING_DATA, idioma: detectarLocale() }
+    return { ...INITIAL_BRIEFING_DATA, idioma: 'en' }
   })
 
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => {

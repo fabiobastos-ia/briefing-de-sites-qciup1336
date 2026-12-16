@@ -8,8 +8,9 @@ import { isLocale, makeT } from '@/lib/i18n'
 export default function Confirmacao() {
   const { data, enviado, resetBriefing } = useBriefing()
   const navigate = useNavigate()
-  // Sem dados de briefing carregados, cai no idioma padrão em vez de ler `data.idioma` de um valor ausente.
-  const idioma = isLocale(data?.idioma) ? data.idioma : 'pt-BR'
+  // Sem dados de briefing carregados, cai no idioma padrão da HOME ('en') em vez de
+  // ler `data.idioma` de um valor ausente.
+  const idioma = isLocale(data?.idioma) ? data.idioma : 'en'
   const t = makeT(idioma)
 
   useEffect(() => {

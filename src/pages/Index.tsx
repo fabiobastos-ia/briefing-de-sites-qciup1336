@@ -15,7 +15,9 @@ const IDIOMAS = [
 
 export default function Index() {
   const { data, updateData } = useBriefing()
-  const t = makeT(isLocale(data?.idioma) ? data.idioma : 'pt-BR')
+  // Padrão da HOME é INGLÊS quando o visitante ainda não escolheu idioma;
+  // a escolha explícita (bandeiras) prevalece e é preservada na navegação.
+  const t = makeT(isLocale(data?.idioma) ? data.idioma : 'en')
 
   useEffect(() => {
     document.title = t('Orvy Lab | Briefing Rápido para Criação de Sites')

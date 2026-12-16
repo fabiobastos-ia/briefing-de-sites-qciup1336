@@ -17,7 +17,7 @@ export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
   const { progressPercentage, activeStep, data, updateData } = useBriefing()
-  const t = makeT(isLocale(data.idioma) ? data.idioma : 'pt-BR')
+  const t = makeT(isLocale(data.idioma) ? data.idioma : 'en')
 
   const isBriefing = pathname === '/briefing'
   const isHomeOrConfirmation = pathname === '/' || pathname === '/confirmacao'
