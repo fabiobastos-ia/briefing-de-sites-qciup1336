@@ -28,6 +28,8 @@ interface LinhaBriefing {
   investimentoLivre: string
   casoEspecial: boolean
   interesseManutencao: string
+  // Imagens de referência anexadas ao briefing (nome + URL do arquivo no banco).
+  referencias: { nome: string; url: string }[]
 }
 
 interface LinhaPacote {
@@ -158,6 +160,10 @@ export default function Admin() {
             investimentoLivre: String(r.investimento_livre ?? ''),
             casoEspecial: Boolean(r.caso_especial),
             interesseManutencao: String(r.interesse_manutencao ?? ''),
+            referencias: (Array.isArray(r.referencias) ? r.referencias : []).map((f: unknown) => ({
+              nome: String(f),
+              url: pb.files.getURL(r, String(f)),
+            })),
           })),
         )
       } catch {
@@ -456,6 +462,39 @@ export default function Admin() {
                         </td>
                       </tr>
                     ))}
+
+                    {/* Linha de miniaturas: só existe quando o briefing tem imagens
+                        de referência — sem imagens, nada muda visualmente. */}
+                    {briefings.some((b) => b.referencias.length > 0) && (
+                      <tr className="border-t border-[#2A3047]/60">
+                        <td colSpan={7} className="px-3 py-2.5">
+                          <ul className="flex flex-wrap gap-2">
+                            {briefings.flatMap((b) =>
+                              b.referencias.map((ref) => (
+                                <li key={`${b.id}-${ref.nome}`}>
+                                  <a
+                                    href={ref.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title={ref.nome}
+                                    className="block rounded-lg border border-[#2A3047] overflow-hidden hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                                  >
+                                    <img
+                                      src={ref.url}
+                                      alt={`Referência de ${b.negocio}: ${ref.nome}`}
+                                      width={80}
+                                      height={80}
+                                      loading="lazy"
+                                      className="size-20 object-cover"
+                                    />
+                                  </a>
+                                </li>
+                              )),
+                            )}
+                          </ul>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

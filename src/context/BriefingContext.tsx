@@ -34,6 +34,9 @@ export interface BriefingData {
   email: string
   interesseManutencao: string
   recomendacao: Recomendacao | null
+  // Imagens de referência: apenas metadados (nomes dos arquivos e quantidade)
+  // para retomada de progresso — os arquivos em si ficam só na coleção.
+  referenciasMeta: { nomes: string[]; quantidade: number }
 }
 
 export interface Recomendacao {
@@ -82,6 +85,7 @@ export const INITIAL_BRIEFING_DATA: BriefingData = {
   email: '',
   interesseManutencao: '',
   recomendacao: null,
+  referenciasMeta: { nomes: [], quantidade: 0 },
 }
 
 export type StepKey =

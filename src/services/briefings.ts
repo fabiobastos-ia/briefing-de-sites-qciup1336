@@ -7,9 +7,18 @@ export interface SaveBriefingResult {
   error?: string
 }
 
-export async function saveBriefing(data: BriefingData): Promise<SaveBriefingResult> {
+// Arquivos de referência (imagens) selecionados na etapa de imagens.
+// Viajam como FormData multipart para o campo "referencias" da coleção.
+export interface ReferenciasArquivos {
+  arquivos: File[]
+}
+
+export async function saveBriefing(
+  data: BriefingData,
+  referencias?: ReferenciasArquivos,
+): Promise<SaveBriefingResult> {
   try {
-    const record = await pb.collection('briefings').create({
+    let corpo: Record<string, unknown> = {
       tipo: data.tipo,
       outro_tipo: data.outroTipo || '',
       ramo: data.ramo,
@@ -30,7 +39,23 @@ export async function saveBriefing(data: BriefingData): Promise<SaveBriefingResu
       nome: data.nome,
       whatsapp: data.whatsapp,
       idioma: data.idioma || 'pt-BR',
-    })
+    }
+
+    // Quando há imagens de referência, envia como multipart (campo file múltiplo).
+    let record
+    if (referencias && referencias.arquivos.length > 0) {
+      const fd = new FormData()
+      for (const [chave, valor] of Object.entries(corpo)) {
+        if (Array.isArray(valor)) fd.append(chave, JSON.stringify(valor))
+        else fd.append(chave, String(valor))
+      }
+      for (const arquivo of referencias.arquivos) {
+        fd.append('referencias', arquivo, arquivo.name)
+      }
+      record = await pb.collection('briefings').create(fd)
+    } else {
+      record = await pb.collection('briefings').create(corpo)
+    }
 
     return { success: true, id: record.id }
   } catch (err: unknown) {
