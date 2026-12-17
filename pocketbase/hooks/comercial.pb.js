@@ -1,8 +1,17 @@
 // Endpoints comerciais do briefing Orvy Lab.
 // - POST /backend/v1/recomendar-pacote : recomendação determinística (sem preço).
 // - POST /backend/v1/briefing-comercial : valida, grava o briefing e devolve a mensagem do WhatsApp.
+// - onRecordAfterCreateSuccess(briefings): intake do CREATE direto (multipart com imagens).
 // Preços e prazos vêm SEMPRE da coleção `pacotes` (nunca são decididos aqui nem no frontend).
 // Regra do JSVM: cada callback é autocontido (sem helpers de topo), por isso a lógica está inline.
+//
+// Intake no create: o front (Rodada 2.5) grava o briefing com POST público direto
+// na coleção `briefings` (multipart com as imagens em "referencias"), porque o
+// campo file só grava num create público — a rota /briefing-comercial não é
+// acionada nesse caminho. Este hook cobre o buraco: todo create com sync_status
+// vazio é enriquecido e enviado ao ORVY aqui, degradando sem bloquear o cliente.
+// Sem recursão: os registros processados por AQUI MESMO (e pela rota) gravam
+// sync_status não vazio, e o gate do evento só processa sync_status vazio.
 
 routerAdd('POST', '/backend/v1/recomendar-pacote', (e) => {
   const MERCADOS = ['br', 'eu']
@@ -811,6 +820,320 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
     return e.json(400, { error: 'falha_ao_salvar' })
   }
 })
+
+// INTAKE NO CREATE DIRETO (Rodada 2.5 em diante): o front grava o briefing com
+// POST público na coleção `briefings` (multipart com as imagens em "referencias"),
+// então a rota /briefing-comercial não é acionada e o envio ao ORVY precisava de
+// um gatilho no banco. Regras deste callback:
+// - Só processa registros com sync_status VAZIO. Os criados pela própria rota
+//   /briefing-comercial chegam com sync_status 'pending' e são ignorados — é
+//   também o antídoto contra recursão, junto com o flag interno de reentrada.
+// - Erro interno (ex.: banco) NUNCA propaga: o briefing do cliente não é
+//   bloqueado pela integração; o resultado real fica em sync_status/sync_error.
+// - Envia o payload completo da Rodada 3, incluindo referencias_visuais
+//   (quantidade, nomes e URLs públicas das imagens do campo file "referencias").
+onRecordAfterCreateSuccess((e) => {
+  // e.next() em TODA saída (finally): hooks são uma cadeia desde o v0.23 —
+  // sem ele, o realtime dos inscritos nunca roda para o registro criado.
+  try {
+    processarIntake(e)
+  } finally {
+    e.next()
+  }
+
+  function processarIntake(e) {
+    const INTERNAL_FLAG = '_orvy_intake'
+    // Flag interno de reentrada: creates feitos por hooks (ex.: mover referências
+    // de registros órfãos) chegam com este flag no registro e são pulados.
+    if (e.record.get(INTERNAL_FLAG)) return
+
+    const syncStatus = e.record.getString('sync_status') || ''
+    if (syncStatus !== '') {
+      // Já passou pela rota /briefing-comercial (pending) ou já foi processado.
+      return
+    }
+
+    const rec = e.record
+    console.log('intake-create: processando briefing ' + rec.id + ' (sync_status vazio)')
+
+    // Enriquecimento: mesma regra determinística da rota /briefing-comercial
+    // (spec 3.2: ULTRA > ADVANCED > START; lógica inline, callback autocontido).
+    const IDIOMAS = ['pt-BR', 'en', 'es']
+    const SLUGS = ['start', 'advanced', 'ultra']
+    const RANK = { start: 1, advanced: 2, ultra: 3 }
+    const TEXTOS = {
+      pt: {
+        start: 'Seu projeto é um site enxuto e objetivo. Recomendamos o START.',
+        advanced:
+          'Seu projeto pede design mais elaborado, mais seções ou integrações. Recomendamos o ADVANCED.',
+        ultra:
+          'Seu projeto envolve sistema, área administrativa, automações ou grande catálogo. Recomendamos o ULTRA, com proposta personalizada do nosso time.',
+        upgrade:
+          'Para o escopo que você descreveu, o pacote {rec} atende melhor do que o {esc} escolhido. Você pode seguir com {esc}, mas vale considerar o upgrade.',
+      },
+      en: {
+        start: 'Your project is a lean, focused website. We recommend START.',
+        advanced:
+          'Your project calls for a more elaborate design, more sections or integrations. We recommend ADVANCED.',
+        ultra:
+          'Your project involves a system, admin area, automations or a large catalogue. We recommend ULTRA, with a tailored proposal from our team.',
+        upgrade:
+          'For the scope you described, the {rec} package fits better than the {esc} you chose. You can continue with {esc}, but consider the upgrade.',
+      },
+      es: {
+        start: 'Tu proyecto es un sitio web sencillo y enfocado. Recomendamos el START.',
+        advanced:
+          'Tu proyecto pide un diseño más elaborado, más secciones o integraciones. Recomendamos el ADVANCED.',
+        ultra:
+          'Tu proyecto implica un sistema, panel de administración, automatizaciones o un catálogo grande. Recomendamos el ULTRA, con una propuesta personalizada de nuestro equipo.',
+        upgrade:
+          'Para el alcance que describiste, el paquete {rec} encaja mejor que el {esc} elegido. Puedes continuar con {esc}, pero vale la pena considerar la mejora.',
+      },
+    }
+    const pick = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+    const arr = (v, max) => {
+      if (!Array.isArray(v)) return []
+      return v
+        .filter((x) => typeof x === 'string')
+        .slice(0, max)
+        .map((x) => x.slice(0, 120))
+    }
+
+    try {
+      // Idioma real do visitante gravado no registro (allowlist igual à da rota).
+      const idiomaBruto = rec.getString('idioma')
+      const idioma = IDIOMAS.includes(idiomaBruto) ? idiomaBruto : 'pt-BR'
+      const chave = idioma === 'pt-BR' ? 'pt' : idioma
+
+      const tipo = pick(rec.getString('tipo'), 100)
+      const outro = pick(rec.getString('outro_tipo'), 500).toLowerCase()
+      const produtos = pick(rec.getString('produtos_faixa'), 50)
+      const extras = arr(rec.get('extras'), 20)
+      const secoes = arr(rec.get('secoes'), 30)
+      const objetivo = pick(rec.getString('objetivo'), 200)
+      const estilo = pick(rec.getString('estilo'), 100)
+      const blog = secoes.includes('Blog') || extras.includes('Blog')
+      const elaborado =
+        (estilo === 'Elegante e sofisticado' || estilo === 'Ousado e impactante') &&
+        secoes.length >= 5
+      let recPacote = 'start'
+      if (
+        tipo === 'Sistema/Painel' ||
+        extras.includes('Área administrativa') ||
+        produtos === 'Mais de 500' ||
+        objetivo.indexOf('Automatizar') === 0 ||
+        /sistema|painel|dashboard|automa|integra|erp|crm/.test(outro)
+      ) {
+        recPacote = 'ultra'
+      } else if (produtos === '100 a 500') {
+        recPacote = 'advanced'
+      } else if (
+        tipo === 'Loja virtual' &&
+        (produtos === '' || produtos === 'Até 20' || produtos === '20 a 100') &&
+        !blog
+      ) {
+        recPacote = 'start'
+      } else if (blog || elaborado || extras.length >= 3) {
+        recPacote = 'advanced'
+      }
+
+      const t = TEXTOS[chave]
+      let justificativa = t[recPacote]
+      const esc = SLUGS.includes(pick(rec.getString('pacote_escolhido'), 20))
+        ? pick(rec.getString('pacote_escolhido'), 20)
+        : ''
+      const upgradeDe = esc && RANK[esc] < RANK[recPacote] ? esc : null
+      if (upgradeDe) {
+        justificativa +=
+          ' ' +
+          t.upgrade
+            .replace('{rec}', recPacote.toUpperCase())
+            .replace(/\{esc\}/g, upgradeDe.toUpperCase())
+      }
+
+      const casoEspecial = recPacote === 'ultra'
+      // Preço snapshot: lido da coleção pacotes (mesma fonte da rota).
+      let investimentoEstimado = ''
+      const pacoteDoMercado = (mercado, slug) => {
+        try {
+          const r = $app.findRecordsByFilter(
+            'pacotes',
+            'mercado = {:m} && slug = {:s} && ativo = true',
+            '',
+            1,
+            0,
+            { m: mercado, s: slug },
+          )
+          return r && r.length ? r[0] : null
+        } catch (_) {
+          return null
+        }
+      }
+      const MERCADOS = ['br', 'eu']
+      const mercadoBruto = pick(rec.getString('mercado'), 5)
+      const mercado = MERCADOS.includes(mercadoBruto) ? mercadoBruto : 'br'
+      const pkgEscolhido = esc ? pacoteDoMercado(mercado, esc) : null
+      investimentoEstimado = pkgEscolhido ? pkgEscolhido.getString('preco_exibicao') : ''
+
+      rec.set('pacote_recomendado', recPacote)
+      rec.set('justificativa_ia', justificativa)
+      rec.set('investimento_estimado', investimentoEstimado)
+      rec.set('caso_especial', casoEspecial)
+      rec.set('versao_form', rec.getInt('versao_form') || 2)
+      rec.set('sync_status', 'pending')
+      $app.save(rec)
+
+      // Referências órfãs: se o front não conseguiu gravar as imagens no create
+      // (falha no multipart), a Rodada 3 deixou um registro de imagens separado;
+      // se existir, move os arquivos para o briefing enriquecido.
+      try {
+        const recImagens = $app.findFirstRecordByFilter(
+          'briefings',
+          'id != {:id} && nome = {:nome} && whatsapp = {:wpp} && sync_status = ""',
+          { id: rec.id, nome: rec.getString('nome'), wpp: rec.getString('whatsapp') },
+        )
+        const imagens = recImagens.getStringSlice('referencias') || []
+        if (imagens.length > 0) {
+          recImagens.set(INTERNAL_FLAG, true)
+          $app.delete(recImagens)
+          rec.set('referencias', imagens)
+          $app.save(rec)
+          console.log('intake-create: ' + imagens.length + ' imagens órfãs vinculadas ao ' + rec.id)
+        }
+      } catch (_) {
+        // Sem registro de imagens órfã: nada a fazer.
+      }
+
+      // Envio ao backend ORVY (server-side). Falha grava sync_status failed e não
+      // quebra nada: o briefing do cliente já está gravado e respondido.
+      try {
+        const chaveOrvy = $os.getenv('ORVY_INTEGRATION_KEY')
+        if (!chaveOrvy) throw new Error('chave_nao_configurada')
+        const IDIOMA_ORVY = { 'pt-BR': 'pt', en: 'en', es: 'es' }
+        const CAMPOS_ORVY = [
+          'tipo',
+          'outro_tipo',
+          'ramo',
+          'negocio',
+          'objetivo',
+          'secoes',
+          'estilo',
+          'paleta',
+          'conteudo',
+          'extras',
+          'produtos_faixa',
+          'meios_pagamento',
+          'categorias_cardapio',
+          'delivery',
+          'entrega',
+          'prazo',
+          'investimento',
+          'nome',
+          'whatsapp',
+          'email',
+          'pacote_escolhido',
+          'pacote_recomendado',
+          'justificativa_ia',
+          'investimento_estimado',
+          'caso_especial',
+          'interesse_manutencao',
+          'mercado',
+        ]
+        const payload = {
+          origem: 'briefing-site',
+          idioma: IDIOMA_ORVY[rec.getString('idioma')] || 'pt',
+          briefing_id: rec.id,
+        }
+        for (const c of CAMPOS_ORVY) payload[c] = rec.get(c)
+        // Referências visuais: nomes, quantidade e URLs públicas das imagens
+        // gravadas no campo file "referencias".
+        const refs = rec.getStringSlice('referencias') || []
+        const baseUrl = ($os.getenv('PB_INSTANCE_URL') || '').replace(/\/+$/, '')
+        payload.referencias_visuais = {
+          quantidade: refs.length,
+          arquivos: refs.map(function (f) {
+            return {
+              nome: f,
+              url: baseUrl + '/api/files/briefings/' + rec.id + '/' + encodeURIComponent(f),
+            }
+          }),
+        }
+        console.log(
+          'intake-create: intake payload com ' + refs.length + ' referência(s) visual(is)',
+        )
+        const corpo = JSON.stringify(payload)
+        const ts = String(Math.floor(Date.now() / 1000))
+        const assinatura = $security.hs256(ts + '.' + corpo, chaveOrvy)
+        let res = $http.send({
+          url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+          method: 'POST',
+          body: corpo,
+          timeout: 15,
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': rec.id,
+            'X-Orvy-Timestamp': ts,
+            'X-Orvy-Signature': assinatura,
+          },
+        })
+        // Se o endpoint do ORVY recusar o campo novo (4xx), reenvia sem
+        // referencias_visuais: o envio nunca quebra por causa das imagens.
+        if (res.statusCode >= 400 && res.statusCode < 500 && refs.length > 0) {
+          console.warn(
+            'intake-create: intake recusou referencias_visuais (' +
+              res.statusCode +
+              '), reenviando sem o campo',
+          )
+          const payloadSemRefs = {}
+          for (const k in payload) if (k !== 'referencias_visuais') payloadSemRefs[k] = payload[k]
+          const corpo2 = JSON.stringify(payloadSemRefs)
+          const ts2 = String(Math.floor(Date.now() / 1000))
+          const assinatura2 = $security.hs256(ts2 + '.' + corpo2, chaveOrvy)
+          res = $http.send({
+            url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+            method: 'POST',
+            body: corpo2,
+            timeout: 15,
+            headers: {
+              'Content-Type': 'application/json',
+              'Idempotency-Key': rec.id,
+              'X-Orvy-Timestamp': ts2,
+              'X-Orvy-Signature': assinatura2,
+            },
+          })
+        }
+        const pr = res.json && res.json.protocolo
+        if (
+          res.statusCode >= 200 &&
+          res.statusCode < 300 &&
+          typeof pr === 'string' &&
+          /^ORV-[A-Z0-9]{6}$/.test(pr)
+        ) {
+          rec.set('protocolo', pr)
+          rec.set('sync_status', 'synced')
+          rec.set('sync_error', '')
+        } else {
+          rec.set('sync_status', 'failed')
+          rec.set('sync_error', 'orvy_http_' + res.statusCode)
+        }
+      } catch (errSync) {
+        rec.set('sync_status', 'failed')
+        rec.set('sync_error', String(errSync).slice(0, 300))
+      }
+      $app.save(rec)
+    } catch (errHook) {
+      // Degraduação: o briefing do cliente NUNCA é bloqueado pela integração.
+      console.error('intake-create: falha no enriquecimento', String(errHook))
+      try {
+        rec.set('sync_status', 'failed')
+        rec.set('sync_error', ('enriquecimento: ' + String(errHook)).slice(0, 300))
+        $app.save(rec)
+      } catch (_) {
+        // Nada mais a fazer — o registro já está gravado para o cliente.
+      }
+    }
+  }
+}, 'briefings')
 
 // Reenvio ao ORVY de um briefing já gravado (mesma Idempotency-Key = id do registro local).
 routerAdd(
