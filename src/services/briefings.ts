@@ -1,9 +1,12 @@
 import pb from '@/lib/pocketbase/client'
 import { BriefingData } from '@/context/BriefingContext'
+import { makeT, type Locale } from '@/lib/i18n'
 
 export interface SaveBriefingResult {
   success: boolean
   id?: string
+  // Nomes dos arquivos efetivamente gravados no campo "referencias".
+  referenciasSalvas?: string[]
   error?: string
 }
 
@@ -11,6 +14,17 @@ export interface SaveBriefingResult {
 // Viajam como FormData multipart para o campo "referencias" da coleção.
 export interface ReferenciasArquivos {
   arquivos: File[]
+}
+
+// URL pública de um arquivo do campo "referencias" de um briefing gravado.
+export function urlReferencia(briefingId: string, arquivo: string): string {
+  const base = (import.meta.env.VITE_POCKETBASE_URL || '').replace(/\/+$/, '')
+  return `${base}/api/files/briefings/${briefingId}/${encodeURIComponent(arquivo)}`
+}
+
+// Traduz o rótulo "Referências visuais:" no idioma ativo do visitante.
+function rotuloReferencias(idioma: BriefingData['idioma']): string {
+  return makeT((idioma || 'pt-BR') as Locale)('Referências visuais:')
 }
 
 function montarCorpo(data: BriefingData): Record<string, unknown> {
@@ -59,7 +73,8 @@ export async function saveBriefing(
         fd.append('referencias', arquivo, arquivo.name)
       }
       const record = await pb.collection('briefings').create(fd)
-      return { success: true, id: record.id }
+      const salvas = Array.isArray(record.referencias) ? record.referencias.map(String) : []
+      return { success: true, id: record.id, referenciasSalvas: salvas }
     } catch (comArquivos: unknown) {
       console.warn('Aviso: create com imagens falhou, repetindo sem elas:', comArquivos)
     }
@@ -67,12 +82,29 @@ export async function saveBriefing(
 
   try {
     const record = await pb.collection('briefings').create(corpo)
-    return { success: true, id: record.id }
+    return { success: true, id: record.id, referenciasSalvas: [] }
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : 'Falha ao salvar no banco de dados'
     console.warn('Aviso: erro ao persistir briefing no PocketBase:', errorMessage)
     return { success: false, error: errorMessage }
   }
+}
+
+/**
+ * Acrescenta à mensagem o bloco de referências visuais (só quando há imagens):
+ * uma linha de rótulo traduzida seguida de um link público por arquivo.
+ * Sem imagens, devolve a mensagem exatamente como estava.
+ */
+export function comBlocoReferencias(
+  mensagem: string,
+  briefingId: string | undefined,
+  arquivos: string[],
+  idioma: BriefingData['idioma'],
+): string {
+  if (!briefingId || arquivos.length === 0) return mensagem
+  const linhas = [rotuloReferencias(idioma)]
+  for (const nome of arquivos) linhas.push(urlReferencia(briefingId, nome))
+  return `${mensagem}\n\n${linhas.join('\n')}`
 }
 
 /**
@@ -126,10 +158,6 @@ export function buildWhatsAppMessage(data: BriefingData): string {
   )
   lines.push(`*Prazo desejado:* ${data.prazo}`)
   lines.push(`*Faixa de investimento:* ${data.investimento}`)
-  lines.push('')
-  lines.push('👤 *Cliente*')
-  lines.push(`*Nome:* ${data.nome}`)
-  lines.push(`*WhatsApp:* ${data.whatsapp}`)
 
   return lines.join('\n')
 }

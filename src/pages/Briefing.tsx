@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useBriefing, StepKey } from '@/context/BriefingContext'
 import { formatPhoneBR, cleanPhoneDigits } from '@/lib/masks'
-import { saveBriefing, buildWhatsAppMessage } from '@/services/briefings'
+import { saveBriefing, buildWhatsAppMessage, comBlocoReferencias } from '@/services/briefings'
 import { toast } from 'sonner'
 import Logo from '@/components/Logo'
 
@@ -339,7 +339,12 @@ export default function Briefing() {
             t('Aviso: o briefing foi preparado mas houve falha ao registrar cópia online.'),
           )
         }
-        message = buildWhatsAppMessage(data)
+        message = comBlocoReferencias(
+          buildWhatsAppMessage(data),
+          saveRes.id,
+          saveRes.referenciasSalvas ?? [],
+          data.idioma,
+        )
       } else {
         try {
           // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)

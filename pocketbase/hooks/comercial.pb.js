@@ -657,6 +657,31 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
     rec2.set('sync_status', 'pending')
     $app.save(rec2)
 
+    // Vincula o registro recém-criado aos arquivos já enviados no create
+    // multipart público de saveBriefing (o update público é recusado pela
+    // coleção — updateRule nula —, então a ligação acontece aqui, no servidor).
+    try {
+      const recImagens = $app.findFirstRecordByFilter(
+        'briefings',
+        'id != {:id} && nome = {:nome} && whatsapp = {:wpp}',
+        { id: rec2.id, nome: rec2.getString('nome'), wpp: rec2.getString('whatsapp') },
+      )
+      const imagens = recImagens.getStringSlice('referencias') || []
+      if (imagens.length > 0) {
+        $app.delete(recImagens)
+        rec2.set('referencias', imagens)
+        $app.save(rec2)
+        console.log(
+          'briefing-comercial: ' +
+            imagens.length +
+            ' imagens de referência vinculadas ao ' +
+            rec2.id,
+        )
+      }
+    } catch (_) {
+      // Sem registro de imagens órfão: nada a fazer.
+    }
+
     // Envio ao backend ORVY (server-side). Falha grava sync_status failed e não quebra a resposta.
     try {
       const chaveOrvy = $os.getenv('ORVY_INTEGRATION_KEY')
@@ -697,10 +722,23 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
         briefing_id: rec2.id,
       }
       for (const c of CAMPOS_ORVY) payload[c] = rec2.get(c)
+      // Referências visuais: nomes, quantidade e URLs públicas das imagens
+      // gravadas no campo file "referencias" (mesmo formato do WhatsApp).
+      const refs = rec2.getStringSlice('referencias') || []
+      const baseUrl = ($os.getenv('PB_INSTANCE_URL') || '').replace(/\/+$/, '')
+      payload.referencias_visuais = {
+        quantidade: refs.length,
+        arquivos: refs.map(function (f) {
+          return {
+            nome: f,
+            url: baseUrl + '/api/files/briefings/' + rec2.id + '/' + encodeURIComponent(f),
+          }
+        }),
+      }
       const corpo = JSON.stringify(payload)
       const ts = String(Math.floor(Date.now() / 1000))
       const assinatura = $security.hs256(ts + '.' + corpo, chaveOrvy)
-      const res = $http.send({
+      let res = $http.send({
         url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
         method: 'POST',
         body: corpo,
@@ -712,6 +750,32 @@ routerAdd('POST', '/backend/v1/briefing-comercial', (e) => {
           'X-Orvy-Signature': assinatura,
         },
       })
+      // Se o endpoint do ORVY recusar o campo novo (4xx), reenvia sem
+      // referencias_visuais: o envio nunca quebra por causa das imagens.
+      if (res.statusCode >= 400 && res.statusCode < 500 && refs.length > 0) {
+        console.warn(
+          'briefing-comercial: intake recusou referencias_visuais (' +
+            res.statusCode +
+            '), reenviando sem o campo',
+        )
+        const payloadSemRefs = {}
+        for (const k in payload) if (k !== 'referencias_visuais') payloadSemRefs[k] = payload[k]
+        const corpo2 = JSON.stringify(payloadSemRefs)
+        const ts2 = String(Math.floor(Date.now() / 1000))
+        const assinatura2 = $security.hs256(ts2 + '.' + corpo2, chaveOrvy)
+        res = $http.send({
+          url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+          method: 'POST',
+          body: corpo2,
+          timeout: 15,
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': rec2.id,
+            'X-Orvy-Timestamp': ts2,
+            'X-Orvy-Signature': assinatura2,
+          },
+        })
+      }
       const pr = res.json && res.json.protocolo
       if (
         res.statusCode >= 200 &&
@@ -805,10 +869,26 @@ routerAdd(
         briefing_id: rec2.id,
       }
       for (const c of CAMPOS_ORVY) payload[c] = rec2.get(c)
+      // Referências visuais: nomes, quantidade e URLs públicas das imagens
+      // gravadas no campo file "referencias" (mesmo formato do WhatsApp).
+      const refs = rec2.getStringSlice('referencias') || []
+      const baseUrl = ($os.getenv('PB_INSTANCE_URL') || '').replace(/\/+$/, '')
+      payload.referencias_visuais = {
+        quantidade: refs.length,
+        arquivos: refs.map(function (f) {
+          return {
+            nome: f,
+            url: baseUrl + '/api/files/briefings/' + rec2.id + '/' + encodeURIComponent(f),
+          }
+        }),
+      }
+      console.log(
+        'briefing-sincronizar: intake payload com ' + refs.length + ' referência(s) visual(is)',
+      )
       const corpo = JSON.stringify(payload)
       const ts = String(Math.floor(Date.now() / 1000))
       const assinatura = $security.hs256(ts + '.' + corpo, chaveOrvy)
-      const res = $http.send({
+      let res = $http.send({
         url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
         method: 'POST',
         body: corpo,
@@ -820,6 +900,32 @@ routerAdd(
           'X-Orvy-Signature': assinatura,
         },
       })
+      // Se o endpoint do ORVY recusar o campo novo (4xx), reenvia sem
+      // referencias_visuais: o envio nunca quebra por causa das imagens.
+      if (res.statusCode >= 400 && res.statusCode < 500 && refs.length > 0) {
+        console.warn(
+          'briefing-sincronizar: intake recusou referencias_visuais (' +
+            res.statusCode +
+            '), reenviando sem o campo',
+        )
+        const payloadSemRefs = {}
+        for (const k in payload) if (k !== 'referencias_visuais') payloadSemRefs[k] = payload[k]
+        const corpo2 = JSON.stringify(payloadSemRefs)
+        const ts2 = String(Math.floor(Date.now() / 1000))
+        const assinatura2 = $security.hs256(ts2 + '.' + corpo2, chaveOrvy)
+        res = $http.send({
+          url: 'https://site-orvy-lab-791f9.shrd03-1.internal.goskip.dev/backend/v1/briefings/intake',
+          method: 'POST',
+          body: corpo2,
+          timeout: 15,
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': rec2.id,
+            'X-Orvy-Timestamp': ts2,
+            'X-Orvy-Signature': assinatura2,
+          },
+        })
+      }
       const pr = res.json && res.json.protocolo
       if (
         res.statusCode >= 200 &&
