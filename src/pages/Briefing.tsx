@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useBriefing, StepKey } from '@/context/BriefingContext'
 import { formatPhoneBR, cleanPhoneDigits } from '@/lib/masks'
-import { saveBriefing, buildWhatsAppMessage } from '@/services/briefings'
+import { saveBriefing, buildWhatsAppMessage, anexarReferencias } from '@/services/briefings'
 import { toast } from 'sonner'
 import Logo from '@/components/Logo'
 
@@ -200,6 +200,7 @@ const PRAZOS = ['Urgente (até 2 semanas)', 'Em 1 mês', 'Em 2 a 3 meses', 'Sem 
 
 import EtapaMercado from '@/components/briefing/EtapaMercado'
 import EtapaPacotes from '@/components/briefing/EtapaPacotes'
+import { EtapaReferencias } from '@/components/briefing/EtapaReferencias'
 import { validarContato } from '@/lib/contato'
 import { isLocale, makeT } from '@/lib/i18n'
 import { enviarBriefingComercial } from '@/services/comercial'
@@ -217,6 +218,8 @@ export default function Briefing() {
     goToStepKey,
     returnToSummary,
     setEnviado,
+    referenciasArquivos,
+    setReferenciasArquivos,
   } = useBriefing()
 
   const navigate = useNavigate()
@@ -329,10 +332,12 @@ export default function Briefing() {
         // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)
         const res = await enviarBriefingComercial((data.mercado || 'br') as 'br' | 'eu', data)
         message = res.mensagem
+        // Imagens de referência: falha não bloqueia o envio.
+        await anexarReferencias(res.id, referenciasArquivos)
       } catch (comercialErr) {
         console.error('Falha no endpoint comercial, usando fallback local:', comercialErr)
         // 2. Fallback: salva direto na coleção e monta mensagem local
-        const saveRes = await saveBriefing(data)
+        const saveRes = await saveBriefing(data, { arquivos: referenciasArquivos })
         if (!saveRes.success) {
           toast.warning(
             t('Aviso: o briefing foi preparado mas houve falha ao registrar cópia online.'),
@@ -1234,6 +1239,16 @@ export default function Briefing() {
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* ETAPA: REFERÊNCIAS VISUAIS (opcional) */}
+            {activeStep.key === 'referencias' && (
+              <EtapaReferencias
+                locale={isLocale(data.idioma) ? data.idioma : 'pt-BR'}
+                arquivos={referenciasArquivos}
+                onChange={setReferenciasArquivos}
+                onSkip={goNext}
+              />
             )}
 
             {/* ETAPA: RESUMO (REVISÃO EDITÁVEL E ENVIO WHATSAPP) */}
