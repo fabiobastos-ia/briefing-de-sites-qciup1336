@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useBriefing, StepKey } from '@/context/BriefingContext'
 import { formatPhoneBR, cleanPhoneDigits } from '@/lib/masks'
-import { saveBriefing, buildWhatsAppMessage, anexarReferencias } from '@/services/briefings'
+import { saveBriefing, buildWhatsAppMessage } from '@/services/briefings'
 import { toast } from 'sonner'
 import Logo from '@/components/Logo'
 
@@ -328,15 +328,11 @@ export default function Briefing() {
     setIsSubmitting(true)
     try {
       let message: string
-      try {
-        // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)
-        const res = await enviarBriefingComercial((data.mercado || 'br') as 'br' | 'eu', data)
-        message = res.mensagem
-        // Imagens de referência: falha não bloqueia o envio.
-        await anexarReferencias(res.id, referenciasArquivos)
-      } catch (comercialErr) {
-        console.error('Falha no endpoint comercial, usando fallback local:', comercialErr)
-        // 2. Fallback: salva direto na coleção e monta mensagem local
+      if (referenciasArquivos.length > 0) {
+        // Com imagens: o campo "referencias" só grava num create público (updateRule nula),
+        // então o create multipart ÚNICO de saveBriefing é o caminho — a falha do
+        // endpoint comercial não muda isso. saveBriefing já repete sem as imagens
+        // se o create com elas falhar; a submissão nunca bloqueia o cliente.
         const saveRes = await saveBriefing(data, { arquivos: referenciasArquivos })
         if (!saveRes.success) {
           toast.warning(
@@ -344,6 +340,22 @@ export default function Briefing() {
           )
         }
         message = buildWhatsAppMessage(data)
+      } else {
+        try {
+          // 1. Envia ao endpoint comercial (salva briefings enriquecidos + mensagem no idioma)
+          const res = await enviarBriefingComercial((data.mercado || 'br') as 'br' | 'eu', data)
+          message = res.mensagem
+        } catch (comercialErr) {
+          console.error('Falha no endpoint comercial, usando fallback local:', comercialErr)
+          // 2. Fallback: salva direto na coleção e monta mensagem local
+          const saveRes = await saveBriefing(data)
+          if (!saveRes.success) {
+            toast.warning(
+              t('Aviso: o briefing foi preparado mas houve falha ao registrar cópia online.'),
+            )
+          }
+          message = buildWhatsAppMessage(data)
+        }
       }
 
       // 3. Abrir WhatsApp

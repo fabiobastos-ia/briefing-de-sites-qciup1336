@@ -42,52 +42,36 @@ export async function saveBriefing(
   data: BriefingData,
   referencias?: ReferenciasArquivos,
 ): Promise<SaveBriefingResult> {
-  try {
-    const corpo = montarCorpo(data)
+  const corpo = montarCorpo(data)
+  const arquivos = referencias?.arquivos ?? []
 
-    // Quando há imagens de referência, tenta enviar como multipart (campo file múltiplo).
-    // Se o upload falhar, grava o briefing do mesmo jeito, sem as imagens.
-    let record
-    if (referencias && referencias.arquivos.length > 0) {
-      try {
-        const fd = new FormData()
-        for (const [chave, valor] of Object.entries(corpo)) {
-          if (Array.isArray(valor)) fd.append(chave, JSON.stringify(valor))
-          else fd.append(chave, String(valor))
-        }
-        for (const arquivo of referencias.arquivos) {
-          fd.append('referencias', arquivo, arquivo.name)
-        }
-        record = await pb.collection('briefings').create(fd)
-      } catch (uploadErr) {
-        console.warn('Aviso: upload das referências falhou, gravando sem imagens:', uploadErr)
-        record = await pb.collection('briefings').create(corpo)
+  // Create ÚNICO: quando há imagens, tudo vai multipart num só create (o update
+  // público é recusado pela coleção — updateRule nula). Se o create COM arquivos
+  // falhar por causa deles, repete sem as imagens: a submissão nunca bloqueia.
+  if (arquivos.length > 0) {
+    try {
+      const fd = new FormData()
+      for (const [chave, valor] of Object.entries(corpo)) {
+        if (Array.isArray(valor)) fd.append(chave, JSON.stringify(valor))
+        else fd.append(chave, String(valor))
       }
-    } else {
-      record = await pb.collection('briefings').create(corpo)
+      for (const arquivo of arquivos) {
+        fd.append('referencias', arquivo, arquivo.name)
+      }
+      const record = await pb.collection('briefings').create(fd)
+      return { success: true, id: record.id }
+    } catch (comArquivos: unknown) {
+      console.warn('Aviso: create com imagens falhou, repetindo sem elas:', comArquivos)
     }
+  }
 
+  try {
+    const record = await pb.collection('briefings').create(corpo)
     return { success: true, id: record.id }
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : 'Falha ao salvar no banco de dados'
     console.warn('Aviso: erro ao persistir briefing no PocketBase:', errorMessage)
     return { success: false, error: errorMessage }
-  }
-}
-
-// Anexa as imagens ao briefing já gravado. Nunca lança erro: falha não bloqueia o envio.
-export async function anexarReferencias(id: string, arquivos: File[]): Promise<boolean> {
-  if (!id || arquivos.length === 0) return false
-  try {
-    const fd = new FormData()
-    for (const arquivo of arquivos) {
-      fd.append('referencias', arquivo, arquivo.name)
-    }
-    await pb.collection('briefings').update(id, fd)
-    return true
-  } catch (err: unknown) {
-    console.warn('Aviso: não foi possível anexar as referências visuais:', err)
-    return false
   }
 }
 
