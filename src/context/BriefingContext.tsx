@@ -102,6 +102,7 @@ export type StepKey =
   | 'prazo'
   | 'pacotes'
   | 'contato'
+  | 'referencias'
   | 'resumo'
 
 export interface StepMeta {
@@ -128,6 +129,8 @@ interface BriefingContextType {
   goToStepKey: (key: StepKey, returnSummary?: boolean) => void
   resetBriefing: () => void
   progressPercentage: number
+  referenciasArquivos: File[]
+  setReferenciasArquivos: (arquivos: File[]) => void
 }
 
 const STORAGE_KEY = 'briefing-respostas'
@@ -166,6 +169,17 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
   })
 
   const [returnToSummary, setReturnToSummary] = useState(false)
+  // Arquivos de referência: ficam só em memória (File não cabe em sessionStorage).
+  const [referenciasArquivos, setReferenciasArquivosState] = useState<File[]>([])
+
+  // Guarda os arquivos e espelha só os metadados (nomes e quantidade) em data.
+  const setReferenciasArquivos = (arquivos: File[]) => {
+    setReferenciasArquivosState(arquivos)
+    setData((prev) => ({
+      ...prev,
+      referenciasMeta: { nomes: arquivos.map((a) => a.name), quantidade: arquivos.length },
+    }))
+  }
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const [enviado, setEnviadoState] = useState<boolean>(() => {
     try {
@@ -232,6 +246,11 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
       { key: 'prazo', title: 'Prazo desejado', shortLabel: 'Prazo' },
       { key: 'pacotes', title: 'Pacotes', shortLabel: 'Pacotes' },
       { key: 'contato', title: 'Seus dados de contato', shortLabel: 'Contato' },
+      {
+        key: 'referencias',
+        title: 'Referências visuais',
+        shortLabel: 'Referências',
+      },
       { key: 'resumo', title: 'Resumo e envio', shortLabel: 'Resumo' },
     )
 
@@ -290,6 +309,7 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
     setData(INITIAL_BRIEFING_DATA)
     setCurrentStepIndex(0)
     setReturnToSummary(false)
+    setReferenciasArquivosState([])
     setEnviado(false)
     try {
       sessionStorage.removeItem(STORAGE_KEY)
@@ -325,6 +345,8 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
         goToStepKey,
         resetBriefing,
         progressPercentage,
+        referenciasArquivos,
+        setReferenciasArquivos,
       }}
     >
       {children}

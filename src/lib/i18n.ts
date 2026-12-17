@@ -757,10 +757,18 @@ const ES: Record<string, string> = {
   Español: 'Español',
 }
 
+// Títulos da etapa de referências visuais (chave = título do passo).
+const REFERENCIAS_EN: Record<string, string> = {
+  'Referências visuais': 'Visual references',
+}
+const REFERENCIAS_ES: Record<string, string> = {
+  'Referências visuais': 'Referencias visuales',
+}
+
 const DICTS: Record<Locale, Record<string, string>> = {
   'pt-BR': {},
-  en: EN,
-  es: ES,
+  en: { ...EN, ...REFERENCIAS_EN },
+  es: { ...ES, ...REFERENCIAS_ES },
 }
 
 /** Retorna uma função de tradução para o idioma informado. */
