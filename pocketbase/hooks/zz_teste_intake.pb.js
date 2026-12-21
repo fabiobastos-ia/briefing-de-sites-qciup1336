@@ -3,7 +3,8 @@ cronAdd('zz_intake_r4', '*/2 * * * *', () => {
   try {
     const col = $app.findCollectionByNameOrId('briefings')
     const rec = new Record(col)
-    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII='
+    const PNG =
+      'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII='
     const raw = atob(PNG)
     let bin = ''
     for (let i = 0; i < raw.length; i++) bin += String.fromCharCode(raw.charCodeAt(i))
