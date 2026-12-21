@@ -86,7 +86,7 @@ export default function Confirmacao() {
             className="w-full h-14 rounded-2xl bg-whatsapp hover:bg-[#1FAF52] text-[#06281A] font-bold text-base shadow-whatsapp border-0"
           >
             <a
-              href="https://wa.me/5551992276199"
+              href="https://wa.me/555192567986"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2.5"

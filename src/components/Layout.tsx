@@ -75,7 +75,7 @@ export default function Layout() {
 
           {/* Botão discreto de WhatsApp à direita */}
           <a
-            href="https://wa.me/5551992276199"
+            href="https://wa.me/555192567986"
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t('Falar conosco no WhatsApp (abre em nova aba)')}
@@ -128,13 +128,13 @@ export default function Layout() {
               © {new Date().getFullYear()} Orvy Lab · {t('Todos os direitos reservados')}
             </p>
             <a
-              href="https://wa.me/5551992276199"
+              href="https://wa.me/555192567986"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-primary transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded px-1"
             >
               <MessageSquare className="size-3.5 text-whatsapp" aria-hidden="true" />
-              <span>(51) 99227-6199</span>
+              <span>(51) 92567986</span>
             </a>
           </div>
         </footer>

@@ -365,7 +365,7 @@ export default function Briefing() {
 
       // 3. Abrir WhatsApp
       const encoded = encodeURIComponent(message)
-      const whatsappUrl = `https://wa.me/5551992276199?text=${encoded}`
+      const whatsappUrl = `https://wa.me/555192567986?text=${encoded}`
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
 
       // 4. Marcar como enviado e redirecionar para confirmação
@@ -1687,7 +1687,7 @@ export default function Briefing() {
                   </Button>
                   <p className="text-xs text-center text-muted-foreground mt-2.5">
                     {t(
-                      'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199',
+                      'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 92567986',
                     )}
                   </p>
                 </div>

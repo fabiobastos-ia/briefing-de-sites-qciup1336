@@ -306,8 +306,8 @@ const EN: Record<string, string> = {
   'Enviar pelo WhatsApp': 'Send via WhatsApp',
   Enviando: 'Sending',
   'Enviando...': 'Sending...',
-  'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199':
-    'WhatsApp will open with the pre-filled message to the number (51) 99227-6199',
+  'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 92567986':
+    'WhatsApp will open with the pre-filled message to the number (51) 92567986',
   Editar: 'Edit',
   'Ocorreu um erro ao processar o envio. Tente novamente.':
     'There was an error processing the submission. Please try again.',
@@ -689,8 +689,8 @@ const ES: Record<string, string> = {
   'Enviar pelo WhatsApp': 'Enviar por WhatsApp',
   Enviando: 'Enviando',
   'Enviando...': 'Enviando...',
-  'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 99227-6199':
-    'WhatsApp se abrirá con el mensaje preformateado para el número (51) 99227-6199',
+  'O WhatsApp abrirá com a mensagem pré-formatada para o número (51) 92567986':
+    'WhatsApp se abrirá con el mensaje preformateado para el número (51) 92567986',
   // Confirmação
   'Recebemos seu briefing!': '¡Recibimos tu brief!',
   'Sua proposta será respondida em breve. Se não abrir automaticamente a conversa no WhatsApp, chame a gente pelo botão abaixo.':
